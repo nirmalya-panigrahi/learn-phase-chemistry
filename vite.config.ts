@@ -6,7 +6,7 @@ import {defineConfig} from 'vitest/config';
 
 export default defineConfig(() => {
   return {
-    base: process.env.VITE_BASE_PATH || './',
+    base:'/learn-phase-chemistry',
     plugins: [
       react(),
       tailwindcss(),
