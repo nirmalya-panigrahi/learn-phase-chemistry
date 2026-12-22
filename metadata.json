@@ -1,0 +1,6 @@
+{
+  "name": "Phase Atlas",
+  "description": "Interactive thermodynamic atlas exploring Gibbs convex hulls, binary phase projections, solid-liquid topologies, and ternary Gibbs triangles with coupled math.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,452 @@
+{
+  "app_spec": {
+    "title": "IChO Phase Equilibria and Gibbs Landscapes",
+    "target_level": "IChO / National Olympiad Finalist",
+    "excluded_topics": [
+      "single-component P-T phase diagrams without chemical equilibrium",
+      "plug-and-chug dilute ebullioscopy/cryoscopy",
+      "introductory Raoult's law worksheets"
+    ],
+    "unified_canvas": {
+      "views": [
+        "gibbs_energy_curve_or_surface",
+        "binary_tx_px_or_tammann_diagram",
+        "ternary_gibbs_triangle"
+      ],
+      "shared_state_bindings": [
+        "temperature_K",
+        "pressure_bar",
+        "overall_composition_vector",
+        "interaction_parameters_Margules_or_Redlich_Kister",
+        "enthalpies_of_fusion_kJ_mol",
+        "active_tie_anchor",
+        "cooling_path_mode"
+      ]
+    },
+    "sections": [
+      {
+        "id": "gibbs_convex_hulls",
+        "title": "Gibbs Landscapes and Convex Hulls",
+        "canvas_coupling": "Synchronizes G_m(x) curves/surfaces with lower convex envelopes, supporting tangent hyperplanes, and chemical potential intercepts.",
+        "lemmas": [
+          {
+            "id": "common_tangent_equality",
+            "name": "Common Tangent and Chemical Potential Lemma",
+            "statement": "At constant T and P, phases alpha and beta coexist in equilibrium if and only if their molar Gibbs free-energy curves share a supporting tangent line of slope (mu_B - mu_A), yielding identical intercepts mu_A and mu_B on the x_B = 0 and x_B = 1 axes.",
+            "governing_equations": [
+              "G_m(x_B) = x_A mu_A + x_B mu_B",
+              "mu_A = G_m(x_B) - x_B (dG_m / dx_B)",
+              "mu_B = G_m(x_B) + (1 - x_B) (dG_m / dx_B)",
+              "Delta_mix G_m^reg = R T (x_A ln x_A + x_B ln x_B) + Omega x_A x_B"
+            ],
+            "key_invariants": [
+              "mu_i^alpha = mu_i^beta for every component i",
+              "dG_m^alpha/dx_B = dG_m^beta/dx_B = mu_B - mu_A",
+              "G_hull(x) <= G_m^alpha(x), G_m^beta(x) for all x in [0, 1]",
+              "Activity ratio: (gamma_i^alpha / gamma_i^beta) = (x_i^beta / x_i^alpha) for identical reference states"
+            ],
+            "degenerate_boundary_limits": {
+              "critical_consolute_point": "At Omega/RT = 2 (symmetric regular solution), binodal and spinodal merge at x_B = 0.5; tie-line length collapses to zero.",
+              "miscibility_gap_closure": "Above UCST (or below LCST), G_m is strictly convex and the common tangent degenerates to a single-point tangent.",
+              "pure_component_limit": "As x_B -> 0, dG_m/dx_B -> -infinity due to R T ln x_B, preventing complete immiscibility at any T > 0."
+            },
+            "draggable_controls": [
+              {
+                "control": "tangent_ruler_endpoints",
+                "target": "x_alpha, x_beta",
+                "visual_feedback": "Live delta-mu intercepts on x = 0 and x = 1 plus residual error |mu_i^alpha - mu_i^beta|."
+              },
+              {
+                "control": "interaction_parameter_slider",
+                "target": "Omega_RT",
+                "visual_feedback": "Morphs double-well G_m into a single convex well past Omega/RT = 2."
+              }
+            ],
+            "icho_use_cases": [
+              "Extracting excess Gibbs parameters from measured coexisting phase compositions.",
+              "Proving whether a proposed two-phase tie is metastable with respect to a newly introduced third phase curve."
+            ],
+            "common_pitfalls": [
+              "Equating G_m(x_alpha) = G_m(x_beta) instead of matching slopes and intercepts.",
+              "Using Henry's law reference state for one phase and Raoult's law for the other when equating gamma_i x_i."
+            ],
+            "verification_drill": {
+              "setup": "Symmetric regular solution with Omega / (R T) = 2.5.",
+              "question": "Find the equilibrium binodal compositions x_B^alpha and x_B^beta where dG_m / dx_B = 0.",
+              "expected_check": "ln(x / (1 - x)) + 2.5 (1 - 2x) = 0 -> x_alpha ≈ 0.145, x_beta ≈ 0.855."
+            }
+          },
+          {
+            "id": "spinodal_binodal_decomposition",
+            "name": "Binodal vs. Spinodal Stability Partition",
+            "statement": "The binodal defines global coexistence via the convex hull, whereas the spinodal defines the local stability limit where d^2G_m/dx^2 = 0 (or det(Hessian) = 0 in ternary/multicomponent space).",
+            "governing_equations": [
+              "Binodal (symmetric regular): (Omega / R T) = [ln((1 - x)/x)] / (1 - 2x)",
+              "Spinodal (symmetric regular): d^2G_m/dx^2 = R T / (x(1 - x)) - 2 Omega = 0 => x_spin = 0.5 * (1 +/- sqrt(1 - 2 R T / Omega))",
+              "Critical condition: d^2G_m/dx^2 = 0 and d^3G_m/dx^3 = 0"
+            ],
+            "key_invariants": [
+              "Spinodal lies strictly inside or tangent to the binodal",
+              "Outside binodal: globally stable (single phase)",
+              "Between binodal and spinodal: metastable (requires nucleation barrier Delta G*)",
+              "Inside spinodal: locally unstable (uphill diffusion, negative effective diffusivity D_eff < 0)"
+            ],
+            "degenerate_boundary_limits": {
+              "critical_consolute_point": "Binodal, spinodal, and inflection points coincide at (x_c, T_c).",
+              "asymmetric_margules_skew": "In a 2-parameter Margules model (G^E/RT = x_1 x_2 [A_21 x_1 + A_12 x_2]), x_c shifts away from 0.5."
+            },
+            "draggable_controls": [
+              {
+                "control": "composition_probe",
+                "target": "x_overall",
+                "visual_feedback": "Displays d^2G/dx^2 sign, nucleation barrier sketch, and uphill vs. downhill diffusion arrow."
+              }
+            ],
+            "icho_use_cases": [
+              "Computing T_c and x_c from an empirical polynomial G_m^E(x, T).",
+              "Explaining why quenched polymer/alloy melts produce interconnected bicontinuous textures inside the spinodal."
+            ],
+            "common_pitfalls": [
+              "Confusing the spinodal curve with an equilibrium phase boundary.",
+              "Checking only diagonal second derivatives in a ternary system without evaluating the Hessian determinant."
+            ],
+            "verification_drill": {
+              "setup": "Regular solution with Omega / (R T) = 2.5.",
+              "question": "Compute the spinodal boundaries and compare them with the binodal.",
+              "expected_check": "x_spin = 0.5 * (1 +/- sqrt(1 - 0.8)) = 0.276 and 0.724 (strictly inside 0.145 to 0.855)."
+            }
+          },
+          {
+            "id": "gibbs_duhem_slope_constraint",
+            "name": "Gibbs-Duhem and Konowaloff-Margules Constraint",
+            "statement": "At constant T and P, chemical potentials cannot vary independently: x_1 d(mu_1) + x_2 d(mu_2) = 0, forcing activity coefficient curves ln(gamma_1) and ln(gamma_2) to have opposite slopes and symmetric extrema.",
+            "governing_equations": [
+              "x_1 d(ln gamma_1)/dx_1 + x_2 d(ln gamma_2)/dx_1 = 0",
+              "Integral consistency test: integral_0^1 ln(gamma_1 / gamma_2) dx_1 = 0",
+              "Duhem-Margules: x_1 d(ln p_1)/dx_1 + x_2 d(ln p_2)/dx_1 = 0 (ideal vapor)"
+            ],
+            "key_invariants": [
+              "A maximum in gamma_1(x_1) mandates a minimum in gamma_2(x_1) at the same composition",
+              "If ln(gamma_1) increases with x_1 in some region, ln(gamma_2) must decrease there",
+              "Net signed area of ln(gamma_1/gamma_2) from x_1 = 0 to 1 is identically zero"
+            ],
+            "degenerate_boundary_limits": {
+              "infinite_dilution_limit": "As x_1 -> 0, Henry's law holds for solute 1 and Raoult's law holds for solvent 2 with zero initial slope in gamma_2."
+            },
+            "draggable_controls": [
+              {
+                "control": "excess_curve_shaper",
+                "target": "A_12, A_21",
+                "visual_feedback": "Plots ln(gamma_1), ln(gamma_2), and shaded positive/negative areas of ln(gamma_1/gamma_2)."
+              }
+            ],
+            "icho_use_cases": [
+              "Auditing experimental VLE datasets for thermodynamic consistency.",
+              "Deriving gamma_2(x) when only gamma_1(x) is given in a problem statement."
+            ],
+            "common_pitfalls": [
+              "Drawing gamma_1 and gamma_2 with the same sign of slope at the same composition.",
+              "Forgetting to convert total pressure measurements into partial pressures before applying Duhem-Margules."
+            ],
+            "verification_drill": {
+              "setup": "Problem provides ln(gamma_1) = A x_2^2 + B x_2^3.",
+              "question": "Deduce ln(gamma_2) from Gibbs-Duhem.",
+              "expected_check": "ln(gamma_2) = (A + 1.5 B) x_1^2 - B x_1^3."
+            }
+          }
+        ]
+      },
+      {
+        "id": "binary_projections",
+        "title": "Binary Projections and Non-Ideal Extremes",
+        "canvas_coupling": "Projects horizontal T or P sections from G_m(T, P, x) intersections into T-x-y, P-x-y, lever-rule bars, and Rayleigh residue paths.",
+        "lemmas": [
+          {
+            "id": "tie_line_lever_rule",
+            "name": "Tie-Line Conservation and Lever Rule",
+            "statement": "For a two-phase equilibrium at fixed (T, P) with overall mole fraction z and phase compositions (x^alpha, x^beta), phase molar amounts obey the inverse-segment ratio n^alpha / n^beta = (x^beta - z) / (z - x^alpha).",
+            "governing_equations": [
+              "n^alpha + n^beta = n_total",
+              "n^alpha / n_total = (x^beta - z) / (x^beta - x^alpha)"
+            ],
+            "key_invariants": [
+              "Overall composition z acts as the center of mass of the two phases",
+              "Mass-fraction lever rule requires mass fractions on the horizontal axis; mole-fraction lever rule requires mole fractions"
+            ],
+            "degenerate_boundary_limits": {
+              "phase_boundary_approach": "As z -> x^alpha, n^beta -> 0 (bubble/dew point).",
+              "critical_tie_collapse": "As x^beta - x^alpha -> 0, lever ratio becomes indeterminate."
+            },
+            "draggable_controls": [
+              {
+                "control": "isotherm_isobar_slider",
+                "target": "T_or_P",
+                "visual_feedback": "Sweeps horizontal tie-line across the two-phase lens."
+              },
+              {
+                "control": "overall_composition_handle",
+                "target": "z",
+                "visual_feedback": "Updates stacked phase-fraction bar and exact molar ratios."
+              }
+            ],
+            "icho_use_cases": [
+              "Flash vaporization mass/mole balances in chemical engineering style Olympiad tasks.",
+              "Determining condensed liquid fraction after cooling a vapor mixture in a rigid vessel."
+            ],
+            "common_pitfalls": [
+              "Applying a molar lever rule directly to a wt% phase diagram without converting units.",
+              "Inverting the fulcrum ratio (taking the near segment instead of the opposite segment)."
+            ],
+            "verification_drill": {
+              "setup": "z_B = 0.40, coexisting liquid x_B = 0.25 and vapor y_B = 0.65, total moles = 2.0 mol.",
+              "question": "Calculate n_L and n_V.",
+              "expected_check": "n_V = 2.0 * (0.40 - 0.25) / (0.65 - 0.25) = 0.75 mol; n_L = 1.25 mol."
+            }
+          },
+          {
+            "id": "azeotrope_extremum_condition",
+            "name": "Azeotrope Tangency and Extremum Theorem",
+            "statement": "At an azeotropic point, liquid and vapor share identical composition (x_i = y_i), forcing horizontal tangency (dT/dx = 0 at fixed P; dP/dx = 0 at fixed T) on both bubble and dew curves.",
+            "governing_equations": [
+              "Relative volatility: alpha_12 = (y_1 / x_1) / (y_2 / x_2) = (gamma_1 p_1^*) / (gamma_2 p_2^*) = 1 at azeotrope",
+              "Symmetric regular azeotrope criterion: |Omega| > |R T ln(p_1^* / p_2^*)|"
+            ],
+            "key_invariants": [
+              "y_i = x_i for every component",
+              "Minimum-boiling azeotrope <=> positive deviation (Omega > 0) and P_az maximum",
+              "Maximum-boiling azeotrope <=> negative deviation (Omega < 0) and P_az minimum"
+            ],
+            "degenerate_boundary_limits": {
+              "hetero_azeotrope_miscibility_gap": "When liquid-liquid miscibility gap hits the vapor dome, a three-phase L1-L2-V horizontal invariant line forms with vapor composition strictly between L1 and L2.",
+              "pressure_pinch_out": "Varying P changes ln(p_1^*/p_2^*), shifting x_az toward 0 or 1 until the azeotrope vanishes."
+            },
+            "draggable_controls": [
+              {
+                "control": "pressure_dial",
+                "target": "P",
+                "visual_feedback": "Shifts azeotrope composition and toggles L1-L2-V hetero-azeotropic tie-line."
+              }
+            ],
+            "icho_use_cases": [
+              "Determining the minimum |Omega| required for a binary mixture to form an azeotrope at a given T.",
+              "Predicting whether pressure-swing distillation can break an azeotrope."
+            ],
+            "common_pitfalls": [
+              "Assuming an azeotrope is a stoichiometric compound with fixed composition regardless of P.",
+              "Drawing a sharp cusp instead of a smooth horizontal tangency for a homogeneous azeotrope."
+            ],
+            "verification_drill": {
+              "setup": "p_1^* = 1.0 bar, p_2^* = 0.5 bar, symmetric regular solution with ln(gamma_i) = (Omega/RT)(1 - x_i)^2.",
+              "question": "Find the minimum Omega/RT required to form an azeotrope.",
+              "expected_check": "At x_1 = 0, gamma_1 / gamma_2 = exp(Omega/RT) must balance p_2^*/p_1^* = 0.5, so Omega/RT > ln(2) ≈ 0.693."
+            }
+          },
+          {
+            "id": "rayleigh_differential_distillation",
+            "name": "Rayleigh Differential Distillation",
+            "statement": "When vapor generated from a boiling liquid is continuously removed without reflux, the remaining liquid moles L and composition x_1 obey an exact differential balance.",
+            "governing_equations": [
+              "d(L x_1) = y_1 dL  =>  ln(L / L_0) = integral_{x_{1,0}}^{x_1} [dx / (y_1(x) - x)]",
+              "Constant relative volatility alpha: ln(L / L_0) = [1 / (alpha - 1)] ln(x_1 / x_{1,0}) + [alpha / (alpha - 1)] ln((1 - x_{1,0}) / (1 - x_1))"
+            ],
+            "key_invariants": [
+              "Residue composition always moves away from the lower-boiling azeotrope (or pure low-boiler)",
+              "Vapor composition is instantaneous, not equal to the cumulative distillate average"
+            ],
+            "degenerate_boundary_limits": {
+              "azeotrope_barrier": "As x_1 approaches x_az, y_1 - x_1 -> 0 and the integral diverges (distillation cannot cross the azeotrope)."
+            },
+            "draggable_controls": [
+              {
+                "control": "boil_off_fraction_slider",
+                "target": "1 - L/L_0",
+                "visual_feedback": "Tracks instantaneous liquid x_1, instantaneous vapor y_1, and cumulative distillate y_avg."
+              }
+            ],
+            "icho_use_cases": [
+              "Calculating fraction evaporated before a residue reaches a target purity.",
+              "Explaining why simple distillation fails near an azeotrope."
+            ],
+            "common_pitfalls": [
+              "Equating cumulative distillate composition with the final instantaneous vapor composition.",
+              "Applying constant-alpha Rayleigh equation to a strongly non-ideal azeotropic pair."
+            ],
+            "verification_drill": {
+              "setup": "Ideal binary mixture with alpha = 2.0, initial x_{1,0} = 0.50.",
+              "question": "If L / L_0 = 0.50 (half boiled off), verify the direction and magnitude of x_1 depletion.",
+              "expected_check": "x_1 drops strictly below 0.50 (numerical check: x_1 ≈ 0.376)."
+            }
+          }
+        ]
+      },
+      {
+        "id": "solid_liquid_topologies",
+        "title": "Solid-Liquid Topologies and Compounds",
+        "canvas_coupling": "Overlays liquidus/solidus boundaries, Schröder-van Laar curves, G_m(compound) hulls, and Tammann arrest-time triangles.",
+        "lemmas": [
+          {
+            "id": "schroder_van_laar_liquidus",
+            "name": "Ideal Liquidus (Schröder-van Laar) Equation",
+            "statement": "For pure solid i in equilibrium with an ideal liquid solution (ignoring Delta C_p), the freezing-point curve satisfies a Clausius-Clapeyron-type relation connecting liquid mole fraction x_i to equilibrium temperature T.",
+            "governing_equations": [
+              "ln(x_i) = -(Delta_fus H_i / R) * (1/T - 1/T_{m,i})",
+              "Non-ideal liquid: ln(gamma_i x_i) = -(Delta_fus H_i / R) * (1/T - 1/T_{m,i})"
+            ],
+            "key_invariants": [
+              "Liquidus slope at x_i -> 1 depends only on T_{m,i} and Delta_fus H_i, independent of solute identity",
+              "Higher Delta_fus H_i yields a flatter freezing-point depression curve"
+            ],
+            "degenerate_boundary_limits": {
+              "eutectic_intersection": "Solving both liquidus equations simultaneously yields (x_E, T_E)."
+            },
+            "draggable_controls": [
+              {
+                "control": "enthalpy_of_fusion_sliders",
+                "target": "Delta_fus H_A, Delta_fus H_B",
+                "visual_feedback": "Shifts eutectic intersection horizontally toward the higher-melting/higher-Delta_fus H component."
+              }
+            ],
+            "icho_use_cases": [
+              "Predicting eutectic coordinates from pure-component melting points and enthalpies of fusion.",
+              "Detecting compound formation or solid solubility from deviations off the ideal Schröder-van Laar curve."
+            ],
+            "common_pitfalls": [
+              "Using Delta_fus H in kJ/mol with R = 8.314 J/(mol K) without converting units.",
+              "Applying pure-solid equations when a solid solution forms."
+            ],
+            "verification_drill": {
+              "setup": "T_{m,A} = 400 K, Delta_fus H_A = 10 kJ/mol; T_{m,B} = 350 K, Delta_fus H_B = 12 kJ/mol.",
+              "question": "Verify x_A + x_B = 1 at the ideal eutectic temperature T_E.",
+              "expected_check": "T_E ≈ 311 K, with x_A ≈ 0.42 and x_B ≈ 0.58."
+            }
+          },
+          {
+            "id": "eutectic_peritectic_tammann",
+            "name": "Eutectic/Peritectic Invariants and Tammann Arrest Triangles",
+            "statement": "In a binary condensed system at fixed P, three-phase coexistence is isothermal (F_cond = 1). Plotting thermal-arrest duration (plateau time) against overall composition forms a Tammann triangle peaking strictly at the invariant reaction composition.",
+            "governing_equations": [
+              "Eutectic reaction (cooling): L(x_E) -> alpha(x_alpha) + beta(x_beta)",
+              "Peritectic reaction (cooling): L(x_P) + alpha(x_alpha) -> beta(x_beta)",
+              "Arrest duration: t_arrest proportional to moles of invariant liquid/reaction participating"
+            ],
+            "key_invariants": [
+              "Tammann triangle drops linearly to zero at the exact limiting phase compositions (x_alpha and x_beta)",
+              "Apex of the Tammann triangle pinpoints x_E (eutectic) or compound stoichiometry x_beta (peritectic)"
+            ],
+            "degenerate_boundary_limits": {
+              "solid_solution_solubility": "If solid solubility exists, the Tammann base terminates at the solvus limits rather than x = 0 or 1."
+            },
+            "draggable_controls": [
+              {
+                "control": "cooling_curve_scrubber",
+                "target": "t_cool",
+                "visual_feedback": "Synchronizes cooling curve dT/dt arrest, Tammann triangle height, and microstructure fraction bar."
+              }
+            ],
+            "icho_use_cases": [
+              "Finding hidden solid-solution solubility limits from a series of cooling curves.",
+              "Distinguishing a peritectic compound from a pure eutectic when liquidus breaks are subtle."
+            ],
+            "common_pitfalls": [
+              "Assuming a Tammann triangle always extends all the way to x = 0 and x = 1.",
+              "Confusing the primary crystallization break with the isothermal invariant arrest."
+            ],
+            "verification_drill": {
+              "setup": "Arrest times at T_E = 500 K are 0 s at x_B = 0.10, 40 s at x_B = 0.30, and 0 s at x_B = 0.90.",
+              "question": "Deduce the solid-solution solubility limits and eutectic composition.",
+              "expected_check": "x_alpha = 0.10, x_beta = 0.90, and x_E = 0.30 (if apex aligns with maximum arrest)."
+            }
+          },
+          {
+            "id": "congruent_vs_incongruent_melting",
+            "name": "Congruent vs. Incongruent Melting and Compound Hulls",
+            "statement": "An intermediate compound A_p B_q melts congruently if its Gibbs energy lies below the L-curve tangent envelope at x_c (producing a smooth liquidus peak); it melts incongruently if a tangent from a neighboring phase cuts below G_c before x_c (producing a peritectic shoulder).",
+            "governing_equations": [
+              "Stoichiometry: x_B(compound) = q / (p + q)",
+              "Congruent liquidus condition: (dT/dx_B) = 0 at x_B = x_c (smooth maximum if partially dissociated in liquid)"
+            ],
+            "key_invariants": [
+              "Congruent melting splits the diagram into two independent eutectic sub-diagrams",
+              "Incongruent melting yields a liquidus curve whose composition differs from the decomposing solid"
+            ],
+            "degenerate_boundary_limits": {
+              "compound_stability_threshold": "Raising Delta_f G of the compound above the convex hull removes it from the equilibrium diagram entirely.",
+              "dissociation_sharpness": "Stronger liquid-phase dissociation produces a flatter maximum around x_c."
+            },
+            "draggable_controls": [
+              {
+                "control": "compound_free_energy_handle",
+                "target": "G_compound",
+                "visual_feedback": "Transitions the compound smoothly between congruent peak, peritectic shoulder, and metastable elimination."
+              }
+            ],
+            "icho_use_cases": [
+              "Identifying hydrate formulas (e.g., FeCl3·nH2O) from multi-peak T-x diagrams.",
+              "Computing mass of pure compound vs. peritectic solid obtained upon cooling."
+            ],
+            "common_pitfalls": [
+              "Assuming a sharp cusp is mandatory at a congruent compound melting point when liquid dissociates.",
+              "Forgetting to re-normalize mole fractions when treating A–A_pB_q as an independent sub-system."
+            ],
+            "verification_drill": {
+              "setup": "Compound AB_2 melts incongruently at 600 K into solid B and liquid at x_B = 0.45.",
+              "question": "For an overall mixture at x_B = 0.60 cooled just below 600 K, what phases remain?",
+              "expected_check": "Liquid is exhausted before solid B; wait—at x_B = 0.60 (< 0.667), solid B is exhausted and L(0.45) + AB_2(0.667) remain."
+            }
+          }
+        ]
+      },
+      {
+        "id": "ternary_triangles",
+        "title": "Ternary Gibbs Triangles and Tie-Simplices",
+        "canvas_coupling": "Maps (x_A, x_B, x_C) to barycentric coordinates with live tie-line fans, three-phase tie-triangles, Alkemade lines, and isothermal evaporation rays.",
+        "lemmas": [
+          {
+            "id": "ternary_tie_simplices_alkemade",
+            "name": "Tie-Triangles, Alkemade Triangulation, and Evaporation Paths",
+            "statement": "In a ternary A-B-C system at fixed (T, P), two-phase regions contain ruled tie-line fans, three-phase regions are invariant tie-triangles, and congruent compounds partition the triangle into Alkemade sub-triangles that constrain crystallization and evaporation trajectories.",
+            "governing_equations": [
+              "Barycentric sum: x_A + x_B + x_C = 1",
+              "Phase fractions inside a tie-triangle (vertices 1, 2, 3): f_1 = Area(P, 2, 3) / Area(1, 2, 3)",
+              "Evaporation ray from water apex W through feed z: constant solute mass/mole ratio x_A / x_B"
+            ],
+            "key_invariants": [
+              "Every mixing point of two phases lies strictly on the straight segment connecting them",
+              "Tie-lines within a two-phase fan never cross one another",
+              "Residue/crystallization paths cannot cross an Alkemade line joining two compatible solid phases"
+            ],
+            "degenerate_boundary_limits": {
+              "plait_point_critical_tie": "Two vertices of a liquid-liquid tie-triangle or the ends of a tie-line fan coalesce smoothly at the plait point.",
+              "binary_edge_collapse": "Setting one component fraction to zero reduces the triangle to a binary isothermal section."
+            },
+            "draggable_controls": [
+              {
+                "control": "barycentric_feed_pin",
+                "target": "z_ternary",
+                "visual_feedback": "Highlights enclosing tie-triangle and computes exact sub-triangle area ratios."
+              },
+              {
+                "control": "evaporation_ray_toggle",
+                "target": "show_water_evaporation_ray",
+                "visual_feedback": "Draws straight ray away from the solvent apex, flagging first precipitated salt or double-salt field."
+              }
+            ],
+            "icho_use_cases": [
+              "Multi-salt isothermal water evaporation (finding which salt precipitates first and maximum yield before co-precipitation).",
+              "Liquid-liquid extraction stage counting using extract/raffinate binodal curves."
+            ],
+            "common_pitfalls": [
+              "Reading barycentric gridlines parallel to the wrong triangle side.",
+              "Drawing a crystallization path straight toward the pure solid instead of straight away from it."
+            ],
+            "verification_drill": {
+              "setup": "Aqueous ternary system H2O–A–B with an invariant point saturated in both A and B.",
+              "question": "As water evaporates from an unsaturated feed z, along which line does the liquid composition move before hitting the saturation curve?",
+              "expected_check": "Directly away from the pure H2O vertex (keeping mass ratio m_A / m_B constant)."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

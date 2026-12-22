@@ -1,0 +1,250 @@
+import {describe, expect, it} from 'vitest';
+import {
+  computeBinaryPhaseDiagram,
+  probeBinaryState,
+} from '../math/binaryVle';
+import {
+  buildTangentLine,
+  computeLeverRule,
+  computeLowerConvexHull,
+  interpolateHull,
+} from '../math/convexHull';
+import {
+  analyzeGibbsLandscape,
+  computeBinodalPoints,
+  computeCriticalTemperature,
+  computeSpinodalPoints,
+  regularSolutionG,
+} from '../math/gibbsLandscape';
+import {
+  buildSolidLiquidMap,
+  computeSolidLiquidSnapshot,
+} from '../math/solidLiquid';
+import {
+  baryToCart,
+  cartToBary,
+  clampToSimplex,
+  computePerpendicularFeet,
+  integrateResidueCurve,
+  locateAlkemadeTriangle,
+  ternaryVaporY,
+} from '../math/ternary';
+
+describe('convexHull utilities (Blue Pill & Red Pill)', () => {
+  it('computes exact lower convex hull and ignores interior upper points', () => {
+    const pts = [
+      {x: 0, y: 2},
+      {x: 0.5, y: 4}, // strictly above line (0,2)-(1,2)
+      {x: 1, y: 2},
+      {x: 0.25, y: 1}, // dips below
+    ];
+    const hull = computeLowerConvexHull(pts);
+    expect(hull).toEqual([
+      {x: 0, y: 2},
+      {x: 0.25, y: 1},
+      {x: 1, y: 2},
+    ]);
+  });
+
+  it('extracts chemical potential intercepts accurately from tangent line', () => {
+    const line = buildTangentLine(0.2, 1.4, 0.8, 2.6);
+    expect(line.slope).toBeCloseTo(2.0, 8);
+    expect(line.muA).toBeCloseTo(1.0, 8);
+    expect(line.muB).toBeCloseTo(3.0, 8);
+  });
+
+  it('handles lever rule proportions cleanly inside two-phase interval', () => {
+    const lever = computeLeverRule(0.35, 0.2, 0.8);
+    expect(lever.inTwoPhase).toBe(true);
+    expect(lever.fRight).toBeCloseTo(0.25, 8);
+    expect(lever.fLeft).toBeCloseTo(0.75, 8);
+  });
+
+  it('Red Pill: handles empty, duplicate, NaN, and Infinity points safely', () => {
+    expect(computeLowerConvexHull([])).toEqual([]);
+    expect(
+      computeLowerConvexHull([
+        {x: Number.NaN, y: 1},
+        {x: 0.5, y: Number.POSITIVE_INFINITY},
+      ])
+    ).toEqual([]);
+    expect(interpolateHull([], 0.5)).toBeNull();
+    expect(interpolateHull([{x: 0, y: 1}], Number.NaN)).toBeNull();
+
+    const zeroSpan = computeLeverRule(0.5, 0.5, 0.5);
+    expect(zeroSpan.inTwoPhase).toBe(false);
+
+    const badLever = computeLeverRule(Number.NaN, 0.2, 0.8);
+    expect(badLever.inTwoPhase).toBe(false);
+  });
+});
+
+describe('gibbsLandscape regular solution model', () => {
+  it('computes critical temperature Tc = Omega / (2R)', () => {
+    const tc = computeCriticalTemperature(10.0);
+    expect(tc).toBeCloseTo(601.36, 1);
+  });
+
+  it('keeps binodal compositions invariant under linear pure-component tilting', () => {
+    const base = analyzeGibbsLandscape(480, 10.0, 0.0, 0.5);
+    const tilted = analyzeGibbsLandscape(480, 10.0, 3.0, 0.5);
+
+    expect(base.binodal).not.toBeNull();
+    expect(tilted.binodal).not.toBeNull();
+    expect(base.binodal![0]).toBeCloseTo(tilted.binodal![0], 4);
+    expect(base.binodal![1]).toBeCloseTo(tilted.binodal![1], 4);
+    // Intercept muB shifts up by exact tilt +3.0 kJ/mol
+    expect(tilted.commonTangent!.muB - base.commonTangent!.muB).toBeCloseTo(3.0, 4);
+  });
+
+  it('classifies center point below Tc as spinodally unstable', () => {
+    const analysis = analyzeGibbsLandscape(450, 10.0, 0.0, 0.5);
+    expect(analysis.stabilityAtX0).toBe('unstable');
+    expect(analysis.drivingForceKJ).toBeGreaterThan(0);
+  });
+
+  it('Red Pill: returns no binodal/spinodal above Tc or for ideal Omega <= 0', () => {
+    expect(computeSpinodalPoints(700, 10.0)).toBeNull();
+    expect(computeBinodalPoints(700, 10.0)).toBeNull();
+    expect(computeSpinodalPoints(300, 0)).toBeNull();
+    expect(computeCriticalTemperature(-5)).toBe(0);
+    expect(Number.isFinite(regularSolutionG(-0.5, -10, 5))).toBe(true);
+    expect(Number.isFinite(regularSolutionG(1.5, 400, 5))).toBe(true);
+  });
+});
+
+describe('binaryVle phase projection engine', () => {
+  it('produces ideal monotonic curve with no azeotrope', () => {
+    const diag = computeBinaryPhaseDiagram('ideal', 1.0);
+    expect(diag.azeotrope).toBeNull();
+    expect(diag.tSatB).toBeGreaterThan(diag.tSatA);
+  });
+
+  it('detects min/max azeotropes and shifts x_az with pressure', () => {
+    const lowP = computeBinaryPhaseDiagram('pos_azeo', 0.5);
+    const highP = computeBinaryPhaseDiagram('pos_azeo', 4.0);
+    expect(lowP.azeotrope?.type).toBe('min');
+    expect(highP.azeotrope?.type).toBe('min');
+    expect(lowP.azeotrope!.x).not.toBeCloseTo(highP.azeotrope!.x, 2);
+
+    const maxAz = computeBinaryPhaseDiagram('neg_azeo', 1.0);
+    expect(maxAz.azeotrope?.type).toBe('max');
+  });
+
+  it('detects three-phase invariant line for hetero-azeotrope', () => {
+    const het = computeBinaryPhaseDiagram('hetero_azeo', 1.0);
+    expect(het.heteroLine).not.toBeNull();
+    expect(het.heteroLine!.xL2).toBeGreaterThan(het.heteroLine!.xL1);
+
+    const midProbe = probeBinaryState(het, 0.5, het.heteroLine!.tempK);
+    expect(midProbe.region).toBe('hetero_three_phase');
+  });
+
+  it('Red Pill: clamps extreme pressure inputs without NaN', () => {
+    const low = computeBinaryPhaseDiagram('pos_azeo', -10);
+    const high = computeBinaryPhaseDiagram('pos_azeo', 999);
+    expect(Number.isFinite(low.tSatA)).toBe(true);
+    expect(Number.isFinite(high.tSatB)).toBe(true);
+  });
+});
+
+describe('solidLiquid multi-phase convex hull engine', () => {
+  it('includes compound AB on convex hull for congruent mode at low T', () => {
+    const snap = computeSolidLiquidSnapshot('congruent', 720, 0.5);
+    const hasGamma = snap.hull.some((pt) => pt.meta === 'gamma');
+    expect(hasGamma).toBe(true);
+  });
+
+  it('builds complete phase diagram slices across temperature', () => {
+    const map = buildSolidLiquidMap('eutectic', 24);
+    expect(map.rows.length).toBe(25);
+    expect(map.rows[0].segments.length).toBeGreaterThan(0);
+  });
+
+  it('excludes compound AB in simple eutectic mode', () => {
+    const snap = computeSolidLiquidSnapshot('eutectic', 700, 0.5);
+    expect(snap.gamma.length).toBe(0);
+  });
+});
+
+describe('ternary barycentric and simplex engine', () => {
+  it('round-trips barycentric <-> Cartesian transforms accurately', () => {
+    const original = {a: 0.25, b: 0.45, c: 0.3};
+    const cart = baryToCart(original);
+    const back = cartToBary(cart.x, cart.y);
+    expect(back.a).toBeCloseTo(original.a, 6);
+    expect(back.b).toBeCloseTo(original.b, 6);
+    expect(back.c).toBeCloseTo(original.c, 6);
+  });
+
+  it('verifies Viviani perpendicular feet lie on triangle edges', () => {
+    const feet = computePerpendicularFeet({a: 0.3, b: 0.4, c: 0.3});
+    expect(feet.onBC.y).toBeCloseTo(Math.sqrt(3) / 2, 6);
+  });
+
+  it('resolves enclosing Alkemade sub-triangle with fractions summing to 1', () => {
+    const result = locateAlkemadeTriangle({a: 0.6, b: 0.3, c: 0.1});
+    const sum = result.fractions[0] + result.fractions[1] + result.fractions[2];
+    expect(sum).toBeCloseTo(1, 6);
+    expect(result.triangle.id).toBe('A-B-T');
+  });
+
+  it('keeps RK4 residue trajectories strictly inside the simplex', () => {
+    const y = ternaryVaporY({a: 0.3, b: 0.4, c: 0.3});
+    expect(y.a + y.b + y.c).toBeCloseTo(1, 6);
+
+    const path = integrateResidueCurve({a: 0.4, b: 0.45, c: 0.15}, 1, 30, 0.08);
+    expect(path.length).toBeGreaterThan(2);
+    for (const pt of path) {
+      expect(pt.a).toBeGreaterThanOrEqual(-1e-8);
+      expect(pt.b).toBeGreaterThanOrEqual(-1e-8);
+      expect(pt.c).toBeGreaterThanOrEqual(-1e-8);
+      expect(pt.a + pt.b + pt.c).toBeCloseTo(1, 6);
+    }
+  });
+
+  it('Red Pill: clamps negative, zero-sum, and NaN ternary vectors safely', () => {
+    expect(clampToSimplex({a: 0, b: 0, c: 0})).toEqual({
+      a: 1 / 3,
+      b: 1 / 3,
+      c: 1 / 3,
+    });
+    const clamped = clampToSimplex({a: -2, b: Number.NaN, c: 5});
+    expect(clamped.a).toBe(0);
+    expect(clamped.b).toBe(0);
+    expect(clamped.c).toBe(1);
+  });
+});
+
+import {computeMargulesGibbsDuhem} from '../math/gibbsDuhem';
+import {computeRayleighPath} from '../math/rayleigh';
+import {
+  computeSchroderVanLaar,
+  evaluateTammannArrest,
+} from '../math/schroderVanLaar';
+
+describe('IChO extended math modules', () => {
+  it('verifies Gibbs-Duhem signed area integral equals zero for asymmetric Margules', () => {
+    const res = computeMargulesGibbsDuhem(1.8, 0.5, 200);
+    expect(Math.abs(res.signedArea)).toBeLessThan(0.01);
+  });
+
+  it('tracks Rayleigh distillation depletion smoothly within [0, 1]', () => {
+    const ray = computeRayleighPath(0.5, 1.0, 0, 0.5, 60);
+    expect(ray.current.xLiquid).toBeGreaterThan(0);
+    expect(ray.current.xLiquid).toBeLessThan(1);
+    expect(ray.points.length).toBe(61);
+  });
+
+  it('solves Schroder-van Laar ideal eutectic (x_A ≈ 0.416, T_E ≈ 309.64 K)', () => {
+    const curve = computeSchroderVanLaar(400, 10, 350, 12);
+    expect(curve.eutecticT).toBeCloseTo(309.64, 1);
+    expect(1 - curve.eutecticX).toBeCloseTo(0.416, 2);
+  });
+
+  it('evaluates Tammann arrest triangle peaking at apex and zero outside solubility limits', () => {
+    expect(evaluateTammannArrest(0.1, 0.1, 0.3, 0.9, 40)).toBe(0);
+    expect(evaluateTammannArrest(0.3, 0.1, 0.3, 0.9, 40)).toBeCloseTo(40, 6);
+    expect(evaluateTammannArrest(0.95, 0.1, 0.3, 0.9, 40)).toBe(0);
+  });
+});
