@@ -1,27 +1,10 @@
 import {useState} from 'react';
-import {MathFormula} from './MathFormula';
+import {RichMathText} from './RichMathText';
 import type {LemmaQuestion} from '../data/lemmaQuestions';
 
 interface LemmaQuizProps {
   question: LemmaQuestion;
   id: string;
-}
-
-/**
- * Renders inline $...$ LaTeX segments smoothly inside question prose and options.
- */
-function RichMathText({text}: {text: string}) {
-  const parts = text.split(/(\$[^$]+\$)/g);
-  return (
-    <>
-      {parts.map((part, i) => {
-        if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
-          return <MathFormula key={i} latex={part.slice(1, -1)} />;
-        }
-        return <span key={i}>{part}</span>;
-      })}
-    </>
-  );
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];

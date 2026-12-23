@@ -3,7 +3,9 @@ import {DiagramFrame} from '../components/DiagramFrame';
 import {LemmaSection} from '../components/LemmaSection';
 import {MathFormula} from '../components/MathFormula';
 import {SliderControl} from '../components/SliderControl';
+import {SolvedProblemsSection} from '../components/SolvedProblemsSection';
 import {ICHO_SPEC} from '../data/ichoSpec';
+import {SOLVED_PROBLEMS} from '../data/solvedProblems';
 import {computeMargulesGibbsDuhem} from '../math/gibbsDuhem';
 import {
   R_KJ,
@@ -1044,6 +1046,7 @@ export function GibbsConvexHullsPage({
       </div>
 
       <LemmaSection lemmas={spec.lemmas} />
+      <SolvedProblemsSection problems={SOLVED_PROBLEMS[spec.id]} />
     </div>
   );
 }

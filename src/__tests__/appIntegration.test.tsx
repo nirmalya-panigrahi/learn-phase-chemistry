@@ -132,4 +132,67 @@ describe('IChO Phase Atlas integration flows', () => {
     await user.click(screen.getByRole('button', {name: /Try again/i}));
     expect(screen.queryByText(/● Correct\./i)).not.toBeInTheDocument();
   });
+
+  it('provides deep guides for all 10 lemmas and toggles intuition & derivation', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', {name: /Start Chapter 01/i}));
+
+    const {ICHO_SPEC, SECTION_ORDER} = await import('../data/ichoSpec');
+    const {LEMMA_DEEP_GUIDES} = await import('../data/lemmaDeepGuides');
+    for (const secId of SECTION_ORDER) {
+      for (const lemma of ICHO_SPEC[secId].lemmas) {
+        const g = LEMMA_DEEP_GUIDES[lemma.id];
+        expect(g, `Missing deep guide for ${lemma.id}`).toBeDefined();
+        expect(g.intuition.length).toBeGreaterThan(20);
+        expect(g.derivationSteps.length).toBeGreaterThanOrEqual(2);
+        expect(g.diagramReading.length).toBeGreaterThan(20);
+      }
+    }
+
+    const guideBtns = screen.getAllByRole('button', {
+      name: /Intuition & step-by-step derivation/i,
+    });
+    await user.click(guideBtns[0]);
+    expect(screen.getByText(/Physical Intuition/i)).toBeInTheDocument();
+    expect(screen.getByText(/Reading the Live Diagram/i)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', {name: /Hide intuition & derivation/i})
+    );
+    expect(screen.queryByText(/Physical Intuition/i)).not.toBeInTheDocument();
+  });
+
+  it('provides two solved IChO problems per chapter and toggles worked solutions', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', {name: /Start Chapter 01/i}));
+
+    const {SECTION_ORDER} = await import('../data/ichoSpec');
+    const {SOLVED_PROBLEMS} = await import('../data/solvedProblems');
+    for (const secId of SECTION_ORDER) {
+      const list = SOLVED_PROBLEMS[secId];
+      expect(list.length, `Expected >=2 problems for ${secId}`).toBeGreaterThanOrEqual(2);
+      for (const prob of list) {
+        expect(prob.solutionSteps.length).toBe(prob.parts.length);
+        expect(prob.examinerNote.length).toBeGreaterThan(15);
+      }
+    }
+
+    expect(
+      screen.getByRole('heading', {name: /Solved IChO-Style Problems/i})
+    ).toBeInTheDocument();
+
+    const showBtns = screen.getAllByRole('button', {
+      name: /Show worked solution/i,
+    });
+    await user.click(showBtns[0]);
+    expect(screen.getByText(/6\.975 kJ\/mol/i)).toBeInTheDocument();
+    expect(screen.getByText(/419\.5 K/i)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', {name: /Hide worked solution/i})
+    );
+    expect(screen.queryByText(/6\.975 kJ\/mol/i)).not.toBeInTheDocument();
+  });
 });

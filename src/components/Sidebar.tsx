@@ -112,6 +112,17 @@ export function Sidebar({state, onSelectSection, onReset}: SidebarProps) {
                         </a>
                       </li>
                     ))}
+                    <li className="pt-1 mt-1 border-t border-[#F1F5F9]">
+                      <a
+                        href="#solved-problems"
+                        onClick={() => {
+                          if (closeOnSelect) setMobileOpen(false);
+                        }}
+                        className="block text-[12px] leading-snug font-medium text-[#1D4ED8] hover:text-[#1E40AF] py-0.5 transition-colors"
+                      >
+                        Solved IChO Problems
+                      </a>
+                    </li>
                   </ul>
                 )}
               </div>

@@ -3,7 +3,9 @@ import {DiagramFrame} from '../components/DiagramFrame';
 import {LemmaSection} from '../components/LemmaSection';
 import {MathFormula} from '../components/MathFormula';
 import {SliderControl} from '../components/SliderControl';
+import {SolvedProblemsSection} from '../components/SolvedProblemsSection';
 import {ICHO_SPEC} from '../data/ichoSpec';
+import {SOLVED_PROBLEMS} from '../data/solvedProblems';
 import {
   ALKEMADE_TRIANGLES,
   PLAIT_POINT,
@@ -596,6 +598,7 @@ export function TernaryTrianglesPage({
       </div>
 
       <LemmaSection lemmas={spec.lemmas} />
+      <SolvedProblemsSection problems={SOLVED_PROBLEMS[spec.id]} />
     </div>
   );
 }

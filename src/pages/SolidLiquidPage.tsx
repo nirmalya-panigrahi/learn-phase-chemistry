@@ -2,7 +2,9 @@ import {useMemo, useRef, useState, type PointerEvent} from 'react';
 import {DiagramFrame} from '../components/DiagramFrame';
 import {LemmaSection} from '../components/LemmaSection';
 import {SliderControl} from '../components/SliderControl';
+import {SolvedProblemsSection} from '../components/SolvedProblemsSection';
 import {ICHO_SPEC} from '../data/ichoSpec';
+import {SOLVED_PROBLEMS} from '../data/solvedProblems';
 import {
   computeSchroderVanLaar,
   computeTammannTriangle,
@@ -780,6 +782,7 @@ export function SolidLiquidPage({
       </div>
 
       <LemmaSection lemmas={spec.lemmas} />
+      <SolvedProblemsSection problems={SOLVED_PROBLEMS[spec.id]} />
     </div>
   );
 }
