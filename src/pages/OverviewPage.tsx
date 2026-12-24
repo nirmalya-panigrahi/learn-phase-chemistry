@@ -169,11 +169,6 @@ export function OverviewPage({onSelectSection}: OverviewPageProps) {
       {/* Hero Split */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-stretch pt-2">
         <div className="xl:col-span-6 flex flex-col justify-center space-y-5">
-          <p className="text-xs font-medium text-[#475569]">
-            IChO Preparation
-            <span aria-hidden="true" className="mx-2 text-[#CBD5E1]">·</span>
-            Thermodynamics & Phase Equilibria
-          </p>
           <h1 className="font-display text-4xl sm:text-[2.75rem] font-semibold tracking-tight leading-[1.08] text-[#0F172A]">
             See every phase diagram as a Gibbs surface.
           </h1>
