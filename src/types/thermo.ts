@@ -1,9 +1,13 @@
 export type SectionId =
   | 'overview'
+  | 'pure_phase_boundaries'
+  | 'solutions_activity'
   | 'gibbs_convex_hulls'
   | 'binary_projections'
   | 'solid_liquid_topologies'
   | 'ternary_triangles';
+
+export type PurePhaseMode = 'normal' | 'water_anomaly';
 
 export type BinaryMode =
   | 'ideal'
@@ -47,6 +51,8 @@ export interface SharedThermoState {
   omegaKJ: number;
   /** Pure-component free-energy asymmetry (mu_B° - mu_A°) in kJ/mol */
   asymmetryKJ: number;
+  /** Pure single-component phase diagram substance behavior */
+  purePhaseMode: PurePhaseMode;
   /** Binary non-ideality regime */
   binaryMode: BinaryMode;
   /** Solid-liquid topology mode */

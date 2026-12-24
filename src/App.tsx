@@ -4,7 +4,9 @@ import {ICHO_SPEC, SECTION_ORDER} from './data/ichoSpec';
 import {BinaryProjectionsPage} from './pages/BinaryProjectionsPage';
 import {GibbsConvexHullsPage} from './pages/GibbsConvexHullsPage';
 import {OverviewPage} from './pages/OverviewPage';
+import {PurePhasesPage} from './pages/PurePhasesPage';
 import {SolidLiquidPage} from './pages/SolidLiquidPage';
+import {SolutionsActivityPage} from './pages/SolutionsActivityPage';
 import {TernaryTrianglesPage} from './pages/TernaryTrianglesPage';
 import {useThermoState} from './state/useThermoState';
 
@@ -17,6 +19,7 @@ export default function App() {
     setCompositionX,
     setOmegaKJ,
     setAsymmetryKJ,
+    setPurePhaseMode,
     setBinaryMode,
     setSolidLiquidMode,
     setSolidTempK,
@@ -52,6 +55,24 @@ export default function App() {
               setActiveSection(id);
               window.scrollTo({top: 0, behavior: 'smooth'});
             }}
+          />
+        )}
+
+        {state.activeSection === 'pure_phase_boundaries' && (
+          <PurePhasesPage
+            state={state}
+            onChangeMode={setPurePhaseMode}
+            onChangeTemp={setTemperatureK}
+            onChangePressure={setPressureBar}
+          />
+        )}
+
+        {state.activeSection === 'solutions_activity' && (
+          <SolutionsActivityPage
+            state={state}
+            onChangeTemp={setTemperatureK}
+            onChangeOmega={setOmegaKJ}
+            onChangeX={setCompositionX}
           />
         )}
 
@@ -140,11 +161,6 @@ export default function App() {
             )}
           </nav>
         )}
-
-        <footer className="mt-10 pt-5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
-          <span>IChO Phase Equilibria and Gibbs Landscapes</span>
-          <span>Shared thermodynamic state synchronized across chapters</span>
-        </footer>
       </main>
     </div>
   );

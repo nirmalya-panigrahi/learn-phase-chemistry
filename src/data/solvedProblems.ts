@@ -19,14 +19,267 @@ export interface SolvedProblem {
 }
 
 /**
- * Eight worked multi-part IChO-style phase equilibria problems (two per chapter).
+ * Eighteen verified multi-part IChO-style phase equilibria problems
+ * (three per chapter across Chapters 01–06).
  * All numerical values verified with R = 8.314462618 J/(mol·K).
  */
 export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
+  pure_phase_boundaries: [
+    {
+      id: 'p01_ice_clapeyron',
+      code: 'Problem 1.1',
+      title: 'High-Pressure Melting Depression of Ice via Clapeyron',
+      level: 'Preparatory',
+      context:
+        'At $T_m = 273.15\\text{ K}$ and $1.00\\text{ bar}$, water ($M = 18.015\\text{ g/mol}$) has $\\Delta_{\\text{fus}}H_m = 6.008\\text{ kJ/mol}$, ice density $\\rho_s = 0.9167\\text{ g/cm}^3$, and liquid density $\\rho_\\ell = 0.9998\\text{ g/cm}^3$.',
+      parts: [
+        'Calculate the molar volume change on melting $\\Delta_{\\text{fus}}V_m$ (in $\\text{cm}^3/\\text{mol}$).',
+        'Determine the exact Clapeyron coexistence slope $dP/dT$ (in $\\text{bar/K}$) and its inverse $dT_m/dP$ (in $\\text{K/bar}$).',
+        'Estimate the melting temperature of ice at $P = 100\\text{ bar}$, assuming constant $\\Delta H_m$ and $\\Delta V_m$.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation:
+            'Convert densities to molar volumes via $V_m = M/\\rho$ and subtract solid from liquid.',
+          equation:
+            'V_s = \\frac{18.015}{0.9167} = 19.652\\,\\text{cm}^3/\\text{mol}, \\quad V_\\ell = \\frac{18.015}{0.9998} = 18.019\\,\\text{cm}^3/\\text{mol}',
+          answer: 'Δ_fus V_m = −1.633 cm³/mol  (−1.633 × 10⁻⁶ m³/mol)',
+        },
+        {
+          part: '(b)',
+          explanation:
+            'Substitute SI units ($\\text{J/mol}$, $\\text{m}^3/\\text{mol}$) into the exact Clapeyron relation, then convert $\\text{Pa}$ to $\\text{bar}$ ($1\\text{ bar} = 10^5\\text{ Pa}$).',
+          equation:
+            '\\frac{dP}{dT} = \\frac{6008}{273.15 \\times (-1.6334\\times 10^{-6})} = -1.347\\times 10^7\\,\\text{Pa/K} = -134.7\\,\\text{bar/K}',
+          answer: 'dP/dT = −134.7 bar/K,  dT_m/dP = −0.00743 K/bar',
+        },
+        {
+          part: '(c)',
+          explanation:
+            'Multiply $dT_m/dP$ by the pressure jump $\\Delta P = 100 - 1 = 99\\text{ bar}$.',
+          equation:
+            'T_m(100\\text{ bar}) = 273.15 + 99 \\times (-0.007426) = 272.41\\,\\text{K}',
+          answer: 'T_m ≈ 272.41 K  (−0.74 °C)',
+        },
+      ],
+      examinerNote:
+        'A classic Olympiad misconception is that ice-skating melts ice purely by pressure: even $100\\text{ bar}$ shifts $T_m$ by less than $1\\text{ K}$! Frictional heating and quasi-liquid surface layers dominate.',
+    },
+    {
+      id: 'p01_triple_point',
+      code: 'Problem 1.2',
+      title: 'Triple Point & Enthalpies from Vapor-Pressure Equations',
+      level: 'National Final',
+      context:
+        'A pure molecular crystal obeys the empirical Clausius–Clapeyron vapor-pressure equations $\\ln(P/\\text{bar}) = 17.5 - 6100/T$ over the solid and $\\ln(P/\\text{bar}) = 13.8 - 5000/T$ over the liquid (with $T$ in kelvin).',
+      parts: [
+        'Find the triple-point temperature $T_{\\text{tp}}$ and pressure $P_{\\text{tp}}$.',
+        'Calculate $\\Delta_{\\text{sub}}H_m$, $\\Delta_{\\text{vap}}H_m$, and $\\Delta_{\\text{fus}}H_m$ (in $\\text{kJ/mol}$).',
+        'Predict whether the substance melts or sublimes when heated slowly at $P = 0.020\\text{ bar}$.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation:
+            'At the triple point both vapor-pressure curves share identical $(T, P)$; equate the two expressions for $\\ln P$.',
+          equation:
+            '17.5 - \\frac{6100}{T_{\\text{tp}}} = 13.8 - \\frac{5000}{T_{\\text{tp}}} \\implies T_{\\text{tp}} = \\frac{1100}{3.7} = 297.3\\,\\text{K}',
+          answer: 'T_tp = 297.3 K,  P_tp = exp(17.5 − 6100/297.3) = 0.0489 bar',
+        },
+        {
+          part: '(b)',
+          explanation:
+            'Match slopes $-\\Delta H_m/R$ and apply Hess’s law $\\Delta_{\\text{fus}}H_m = \\Delta_{\\text{sub}}H_m - \\Delta_{\\text{vap}}H_m$.',
+          equation:
+            '\\Delta_{\\text{sub}}H_m = 6100R = 50.72,\\quad \\Delta_{\\text{vap}}H_m = 5000R = 41.57\\,\\text{kJ/mol}',
+          answer: 'Δ_sub H = 50.72,  Δ_vap H = 41.57,  Δ_fus H = 9.15 kJ/mol',
+        },
+        {
+          part: '(c)',
+          explanation:
+            'Compare the applied pressure against $P_{\\text{tp}} = 0.0489\\text{ bar}$.',
+          equation:
+            '0.020\\,\\text{bar} < P_{\\text{tp}} = 0.0489\\,\\text{bar}',
+          answer: 'The liquid phase is unstable at 0.020 bar — solid sublimes directly to gas',
+        },
+      ],
+      examinerNote:
+        'Check which equation is sublimation simply by comparing slopes: the steeper negative slope ($6100 > 5000$) must always belong to the solid–vapor branch.',
+    },
+    {
+      id: 'p01_mu_crossings',
+      code: 'Problem 1.3',
+      title: 'Quantifying Asymmetric Pressure Shifts of μ(T) Planes',
+      level: 'IChO Gold',
+      context:
+        'At $1.00\\text{ bar}$, a substance melts at $T_m = 300.0\\text{ K}$ and boils at $T_b = 400.0\\text{ K}$. Its molar entropies are $S_s = 40.0$, $S_\\ell = 70.0$, and $S_g = 170.0\\text{ J mol}^{-1}\\text{ K}^{-1}$; condensed molar volumes are $V_s = 20.0$ and $V_\\ell = 22.0\\text{ cm}^3/\\text{mol}$.',
+      parts: [
+        'Calculate $\\Delta_{\\text{fus}}H_m$ and $\\Delta_{\\text{vap}}H_m$ at $1.00\\text{ bar}$.',
+        'Compute the new melting temperature $T_m$ when pressure increases to $10.0\\text{ bar}$.',
+        'Compute the new boiling temperature $T_b$ at $10.0\\text{ bar}$ via Clausius–Clapeyron and contrast $|\\Delta T_b|$ with $|\\Delta T_m|$.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation:
+            'Multiply each transition entropy change by its equilibrium temperature at $1.00\\text{ bar}$.',
+          equation:
+            '\\Delta_{\\text{fus}}H_m = 30.0 \\times 300 = 9.00\\,\\text{kJ/mol}, \\quad \\Delta_{\\text{vap}}H_m = 100.0 \\times 400 = 40.0\\,\\text{kJ/mol}',
+          answer: 'Δ_fus H = 9.00 kJ/mol,  Δ_vap H = 40.0 kJ/mol',
+        },
+        {
+          part: '(b)',
+          explanation:
+            'Apply the linear Clapeyron shift across $\\Delta P = +9.00\\text{ bar} = 9.00\\times 10^5\\text{ Pa}$.',
+          equation:
+            '\\Delta T_m = \\frac{\\Delta P\\,\\Delta_{\\text{fus}}V_m}{\\Delta_{\\text{fus}}S_m} = \\frac{9.00\\times 10^5 \\times 2.0\\times 10^{-6}}{30.0} = +0.060\\,\\text{K}',
+          answer: 'T_m(10 bar) = 300.06 K  (shift: +0.06 K)',
+        },
+        {
+          part: '(c)',
+          explanation:
+            'Solve Clausius–Clapeyron for $T_b$ at $P_2 = 10.0\\text{ bar}$.',
+          equation:
+            '\\frac{1}{T_b} = \\frac{1}{400} - \\frac{8.3145}{40000}\\ln(10) = 0.0020214\\,\\text{K}^{-1} \\implies T_b = 494.7\\,\\text{K}',
+          answer: 'T_b(10 bar) = 494.7 K  (shift: +94.7 K, ~1580× larger than ΔT_m)',
+        },
+      ],
+      examinerNote:
+        'This exact calculation justifies why solid–liquid lines look nearly vertical on $P$–$T$ diagrams and why condensed-phase thermodynamics treats $\\mu_s, \\mu_\\ell$ as nearly pressure-independent below $\\sim 100\\text{ bar}$.',
+    },
+  ],
+
+  solutions_activity: [
+    {
+      id: 'p02_standard_states',
+      code: 'Problem 2.1',
+      title: 'Switching Between Raoult and Henry Reference States',
+      level: 'Preparatory',
+      context:
+        'At $T = 298.15\\text{ K}$, volatile solute $1$ has pure vapor pressure $p_1^* = 1.00\\text{ bar}$ and Henry’s law constant $k_{H,1} = 2.40\\text{ bar}$ in solvent $2$. At composition $x_1 = 0.050$, the measured equilibrium partial pressure is $p_1 = 0.114\\text{ bar}$.',
+      parts: [
+        'Calculate the Raoult activity coefficient $\\gamma_1^R$ and the Henry activity coefficient $\\gamma_1^H$ at $x_1 = 0.050$.',
+        'Determine the infinite-dilution Raoult activity coefficient $\\gamma_1^{\\infty,R}$ and the standard-state chemical potential difference $\\mu_1^{\\circ,H} - \\mu_1^{\\circ,R}$.',
+        'Verify explicitly that both standard states predict the exact same chemical potential $\\mu_1 - \\mu_1^{\\circ,R}$.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation:
+            'Divide measured partial pressure by each reference ideal pressure ($x_1 p_1^*$ vs. $x_1 k_{H,1}$).',
+          equation:
+            '\\gamma_1^R = \\frac{0.114}{0.050 \\times 1.00} = 2.28, \\qquad \\gamma_1^H = \\frac{0.114}{0.050 \\times 2.40} = 0.950',
+          answer: 'γ₁^R = 2.28,  γ₁^H = 0.950',
+        },
+        {
+          part: '(b)',
+          explanation:
+            'Take the limit $x_1 \\to 0$ to connect the two reference slopes.',
+          equation:
+            '\\gamma_1^{\\infty,R} = \\frac{k_{H,1}}{p_1^*} = 2.40, \\quad \\Delta\\mu_1^\\circ = RT\\ln(2.40) = +2.170\\,\\text{kJ/mol}',
+          answer: 'γ₁^(∞,R) = 2.40,  μ₁°(H) − μ₁°(R) = +2.17 kJ/mol',
+        },
+        {
+          part: '(c)',
+          explanation:
+            'Sum the reference offset and activity term in the Henry convention.',
+          equation:
+            '\\Delta\\mu_1^\\circ + RT\\ln(0.950\\times 0.050) = RT\\ln(2.40 \\times 0.950 \\times 0.050) = RT\\ln(2.28\\times 0.050)',
+          answer: 'Both give μ₁ − μ₁°(R) = −5.38 kJ/mol identically',
+        },
+      ],
+      examinerNote:
+        'Always check $\\gamma_1^R / \\gamma_1^H = 2.28 / 0.950 = 2.40 = k_{H,1}/p_1^*$. That exact ratio proves zero arithmetic slip when switching conventions.',
+    },
+    {
+      id: 'p02_colligative_cacl2',
+      code: 'Problem 2.2',
+      title: 'Dissociation & Osmotic Pressure of Aqueous CaCl₂',
+      level: 'National Final',
+      context:
+        'A dilute aqueous solution of $\\text{CaCl}_2$ ($m = 0.050\\text{ mol/kg}$, molarity $c \\approx 0.050\\text{ mol/L}$) has an experimental van ’t Hoff factor $i = 2.60$ at $298.15\\text{ K}$. For water: $K_f = 1.86\\text{ K kg mol}^{-1}$ and $K_b = 0.512\\text{ K kg mol}^{-1}$.',
+      parts: [
+        'Calculate the apparent degree of dissociation $\\alpha$ of $\\text{CaCl}_2$.',
+        'Predict the freezing-point depression $\\Delta T_f$ and boiling-point elevation $\\Delta T_b$.',
+        'Compute the osmotic pressure $\\Pi$ (in $\\text{bar}$) at $298.15\\text{ K}$.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation:
+            '$\\text{CaCl}_2 \\to \\text{Ca}^{2+} + 2\\text{Cl}^-$ produces $\\nu = 3$ ions per formula unit.',
+          equation:
+            'i = 1 + (\\nu - 1)\\alpha \\implies \\alpha = \\frac{2.60 - 1}{3 - 1} = 0.80',
+          answer: 'α = 0.80  (80% apparent dissociation)',
+        },
+        {
+          part: '(b)',
+          explanation:
+            'Multiply molality by $i$ and the cryoscopic/ebullioscopic constants.',
+          equation:
+            '\\Delta T_f = 2.60(1.86)(0.050) = 0.242\\,\\text{K}, \\qquad \\Delta T_b = 2.60(0.512)(0.050) = 0.067\\,\\text{K}',
+          answer: 'ΔT_f = 0.242 K,  ΔT_b = 0.067 K',
+        },
+        {
+          part: '(c)',
+          explanation:
+            'Use $\\Pi = icRT$ with $R = 0.083145\\text{ L bar mol}^{-1}\\text{ K}^{-1}$.',
+          equation:
+            '\\Pi = 2.60 \\times 0.050 \\times 0.083145 \\times 298.15 = 3.22\\,\\text{bar}',
+          answer: 'Π = 3.22 bar',
+        },
+      ],
+      examinerNote:
+        'Osmotic pressure is far more sensitive than $\\Delta T_f$ or $\\Delta T_b$: a mere $0.24\\text{ K}$ freezing shift corresponds to over $3\\text{ atmospheres}$ of pressure—which is why osmometry dominates molar-mass measurement of polymers and proteins.',
+    },
+    {
+      id: 'p02_excess_functions',
+      code: 'Problem 2.3',
+      title: 'Separating H^E and S^E from Temperature-Dependent Non-Ideality',
+      level: 'IChO Gold',
+      context:
+        'A liquid binary mixture has molar excess Gibbs energy $G_m^E(T, x_1) = x_1(1 - x_1)(6000 - 10T)\\text{ J/mol}$ over $280\\text{–}450\\text{ K}$.',
+      parts: [
+        'Derive expressions for the molar excess entropy $S_m^E$ and molar excess enthalpy $H_m^E$.',
+        'Evaluate $G_m^E$, $S_m^E$, and $H_m^E$ at $T = 300\\text{ K}$ and $x_1 = 0.50$.',
+        'Find the temperature at which the mixture behaves ideally ($G_m^E = 0$), and explain why mixing is still non-athermal ($H_m^E \\neq 0$) there.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation:
+            'Differentiate $G_m^E$ with respect to $T$ at fixed $P, x_1$, then apply $H_m^E = G_m^E + TS_m^E$.',
+          equation:
+            'S_m^E = -\\left(\\frac{\\partial G_m^E}{\\partial T}\\right)_{P,x} = +10\\,x_1(1 - x_1)\\,\\text{J mol}^{-1}\\text{ K}^{-1}',
+          answer: 'S_m^E = 10 x₁x₂ J/(mol·K),  H_m^E = 6000 x₁x₂ J/mol',
+        },
+        {
+          part: '(b)',
+          explanation:
+            'Substitute $x_1(1 - x_1) = 0.25$ and $T = 300\\text{ K}$.',
+          equation:
+            'G_m^E = 0.25(3000) = 750\\,\\text{J/mol}, \\quad S_m^E = 2.50\\,\\text{J mol}^{-1}\\text{ K}^{-1}, \\quad H_m^E = 1500\\,\\text{J/mol}',
+          answer: 'G_m^E = +750 J/mol,  S_m^E = +2.50 J/(mol·K),  H_m^E = +1500 J/mol',
+        },
+        {
+          part: '(c)',
+          explanation:
+            'Set $6000 - 10T = 0$ to locate the enthalpy–entropy compensation temperature.',
+          equation:
+            'T = 600\\,\\text{K} \\implies H_m^E = T S_m^E = +1500\\,\\text{J/mol} \\neq 0',
+          answer: 'Ideal at T = 600 K because endothermic H^E and positive S^E cancel exactly',
+        },
+      ],
+      examinerNote:
+        'A “pseudo-ideal” point where $\\gamma_i = 1$ does NOT imply zero heat of mixing unless $G_m^E = 0$ holds across an entire temperature interval.',
+    },
+  ],
+
   gibbs_convex_hulls: [
     {
       id: 'p1_regular_lle',
-      code: 'Problem 1.1',
+      code: 'Problem 3.1',
       title: 'Extracting Interaction & Stability Limits from Coexisting Liquids',
       level: 'Preparatory',
       context:
@@ -67,7 +320,7 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
     },
     {
       id: 'p1_gibbs_duhem',
-      code: 'Problem 1.2',
+      code: 'Problem 3.2',
       title: 'Deriving a Conjugate Activity Curve via Gibbs–Duhem',
       level: 'National Final',
       context:
@@ -104,14 +357,55 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
         },
       ],
       examinerNote:
-        'A fast sign-check: when integrating from $x_1 = 0$ (where $\\ln\\gamma_2(0) = 0$) to $x_1$, the boundary condition fixes the integration constant to zero automatically. You can also test your answer visually on Chapter 01’s Margules plot.',
+        'A fast sign-check: when integrating from $x_1 = 0$ (where $\\ln\\gamma_2(0) = 0$) to $x_1$, the boundary condition fixes the integration constant to zero automatically. You can also test your answer visually on Chapter 03’s Margules plot.',
+    },
+    {
+      id: 'p1_asymmetric_margules_spinodal',
+      code: 'Problem 3.3',
+      title: 'Asymmetric Margules Spinodal Skew & Stability Check',
+      level: 'IChO Gold',
+      context:
+        'An asymmetric binary mixture obeys the 2-parameter Margules excess model $G_m^E/(RT) = x_1 x_2(A_{21} x_1 + A_{12} x_2)$ with $A_{12} = 2.80$ and $A_{21} = 2.00$.',
+      parts: [
+        'Derive the exact second derivative $\\frac{1}{RT}\\frac{d^2 G_m}{dx_1^2}$ as a function of $x_1$.',
+        'Evaluate the curvature at $x_1 = 0.50$ and locate the spinodal instability interval.',
+        'Explain qualitatively why the miscibility gap skews toward the component-1-lean side ($x_1 < 0.50$).',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation:
+            'Expand $f(x_1) = x_1(1 - x_1)[A_{12} + (A_{21} - A_{12})x_1]$ and differentiate twice alongside the ideal mixing term.',
+          equation:
+            '\\frac{1}{RT}\\frac{d^2G_m}{dx_1^2} = \\frac{1}{x_1(1 - x_1)} + 2(A_{21} - 2A_{12}) + 6(A_{12} - A_{21})x_1',
+          answer: 'd²(G_m/RT)/dx₁² = 1/[x₁(1−x₁)] − 7.20 + 4.80 x₁',
+        },
+        {
+          part: '(b)',
+          explanation:
+            'Plug in $x_1 = 0.50$ and solve numerically for the two zero-crossings.',
+          equation:
+            '\\left.\\frac{d^2(G_m/RT)}{dx_1^2}\\right|_{0.5} = 4 - 7.20 + 2.40 = -0.80 < 0',
+          answer: 'Spinodal interval: 0.201 < x₁ < 0.618  (minimum curvature at x₁ = 0.370)',
+        },
+        {
+          part: '(c)',
+          explanation:
+            'Compare the slope of the excess curvature term $+6(A_{12}-A_{21})x_1 = +4.80x_1$.',
+          equation:
+            'A_{12} > A_{21} \\implies \\text{stronger repulsion near } x_1 \\to 0',
+          answer: 'Higher A₁₂ destabilizes the dilute-1 side, shifting both spinodal and x_c below 0.50',
+        },
+      ],
+      examinerNote:
+        'Check symmetry reduction: setting $A_{12} = A_{21} = \\Omega/(RT)$ collapses the formula cleanly to $1/[x_1(1-x_1)] - 2\\Omega/(RT)$.',
     },
   ],
 
   binary_projections: [
     {
       id: 'p2_azeotrope',
-      code: 'Problem 2.1',
+      code: 'Problem 4.1',
       title: 'Azeotrope Existence, Composition & Pressure',
       level: 'Preparatory',
       context:
@@ -142,8 +436,7 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
           part: '(c)',
           explanation:
             'A symmetric regular liquid splits into two phases only if $\\Omega/(RT) > 2$.',
-          equation:
-            '\\frac{\\Omega}{RT} = 1.443 < 2.000',
+          equation: '\\frac{\\Omega}{RT} = 1.443 < 2.000',
           answer: 'Homogeneous azeotrope (single liquid phase)',
         },
       ],
@@ -152,7 +445,7 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
     },
     {
       id: 'p2_rayleigh',
-      code: 'Problem 2.2',
+      code: 'Problem 4.2',
       title: 'Simple Batch Distillation via the Rayleigh Equation',
       level: 'National Final',
       context:
@@ -191,12 +484,53 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
       examinerNote:
         'A classic Olympiad trap is averaging the initial and final vapor compositions ($\\frac{1}{2}(0.783 + 0.507) = 0.645$). That fails because the boil-off rate is nonlinear with $x_1$ — always use the exact mass balance for $\\bar{y}_1$.',
     },
+    {
+      id: 'p2_steam_distillation',
+      code: 'Problem 4.3',
+      title: 'Hetero-Azeotropic Steam Distillation Yield',
+      level: 'IChO Gold',
+      context:
+        'Water ($1$, $M_1 = 18.015\\text{ g/mol}$) and chlorobenzene ($2$, $M_2 = 112.56\\text{ g/mol}$) are virtually immiscible liquids. At $363.2\\text{ K}$ ($90.0\\,^\\circ\\text{C}$), their pure vapor pressures are $p_1^* = 0.701\\text{ bar}$ and $p_2^* = 0.312\\text{ bar}$.',
+      parts: [
+        'Explain why this two-phase mixture boils at $90.0\\,^\\circ\\text{C}$ under $P = 1.013\\text{ bar}$.',
+        'Calculate the mole fractions $y_1$ and $y_2$ in the hetero-azeotropic vapor.',
+        'Compute the mass ratio $m_2/m_1$ and weight percent of chlorobenzene in the condensed distillate.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation:
+            'Because the two liquid layers are nearly pure and do not dilute each other, both exert their full pure-component vapor pressure simultaneously.',
+          equation:
+            'P_{\\text{tot}} = p_1^*(363.2\\text{ K}) + p_2^*(363.2\\text{ K}) = 0.701 + 0.312 = 1.013\\,\\text{bar}',
+          answer: 'Boils below both pure boiling points (100 °C and 132 °C)',
+        },
+        {
+          part: '(b)',
+          explanation:
+            'Apply Dalton’s law to the ideal vapor above the three-phase $L_1$–$L_2$–$V$ invariant line.',
+          equation:
+            'y_1 = \\frac{0.701}{1.013} = 0.692, \\qquad y_2 = \\frac{0.312}{1.013} = 0.308',
+          answer: 'y₁ = 0.692 (water),  y₂ = 0.308 (chlorobenzene)',
+        },
+        {
+          part: '(c)',
+          explanation:
+            'Multiply mole ratio by molar mass ratio to obtain distillate mass ratio.',
+          equation:
+            '\\frac{m_2}{m_1} = \\frac{y_2 M_2}{y_1 M_1} = \\frac{0.308 \\times 112.56}{0.692 \\times 18.015} = 2.781',
+          answer: 'm₂/m₁ = 2.78  ⇒  73.6 wt% chlorobenzene in distillate',
+        },
+      ],
+      examinerNote:
+        'Even though water makes up nearly $70\\text{ mol\\%}$ of the vapor, chlorobenzene dominates the mass collected ($73.6\\text{ wt\\%}$) because of its large molar mass ratio $M_2/M_1 = 6.25$.',
+    },
   ],
 
   solid_liquid_topologies: [
     {
       id: 'p3_naphthalene_benzene',
-      code: 'Problem 3.1',
+      code: 'Problem 5.1',
       title: 'Predicting the Ideal Eutectic of Naphthalene and Benzene',
       level: 'Preparatory',
       context:
@@ -228,7 +562,7 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
           explanation:
             'Since $x_A = 0.25 > x_A^E = 0.136$, the cooling path hits the naphthalene liquidus branch first.',
           equation:
-            '\\frac{1}{T} = \\frac{1}{353} - \\frac{\\ln(0.25)}{2285.2} = 0.0034396\\text{ K}^{-1} \\implies T = 290.7\\text{ K}',
+            '\\frac{1}{T} = \\frac{1}{353} - \\frac{\\ln(0.25)}{2285.2} = 0.0034396\\,\\text{K}^{-1} \\implies T = 290.7\\,\\text{K}',
           answer: 'Pure solid naphthalene (A) crystallizes first at 290.7 K',
         },
       ],
@@ -237,9 +571,9 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
     },
     {
       id: 'p3_tammann_peritectic',
-      code: 'Problem 3.2',
+      code: 'Problem 5.2',
       title: 'Decoding a Peritectic Reaction from Tammann Arrest Times',
-      level: 'IChO Gold',
+      level: 'National Final',
       context:
         'Differential thermal analysis of a binary alloy $A$–$B$ reveals a constant horizontal thermal arrest at $T_P = 680\\text{ K}$ across a range of compositions. The measured arrest duration $t_{\\text{arrest}}$ drops linearly to zero at $x_B = 0.12$ and $x_B = 0.60$, reaching a sharp maximum of $50\\text{ s}$ at $x_B = 0.50$. Below $680\\text{ K}$ there is no eutectic arrest above $x_B = 0.50$, and liquid exists above $680\\text{ K}$ for $x_B < 0.50$.',
       parts: [
@@ -276,14 +610,55 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
       examinerNote:
         'A peritectic reaction behaves symmetrically on the Tammann plot: every alloy strictly between $x_P$ and $x_{AB}$ ends with excess liquid ($L + AB$), while every alloy strictly between $x_{AB}$ and $x_\\beta$ ends with excess primary solid ($AB + \\beta$).',
     },
+    {
+      id: 'p3_sub_eutectic_microstructure',
+      code: 'Problem 5.3',
+      title: 'Primary vs. Eutectic Microstructure in a Congruent System',
+      level: 'IChO Gold',
+      context:
+        'Binary system $A$–$B$ forms a congruently melting compound $AB$ ($x_B = 0.50$). In the $A$–$AB$ sub-diagram, a simple eutectic $E_1$ occurs at $x_B = 0.25$ and $T_{E1} = 600\\text{ K}$ (pure $A$ and pure $AB$ solids). You slowly cool $2.00\\text{ mol}$ total atoms of melt with composition $x_B = 0.40$.',
+      parts: [
+        'Find the molar amounts (in mol atoms) of primary $AB$ crystals and remaining eutectic liquid $L(0.25)$ at $601\\text{ K}$.',
+        'Calculate the total molar amounts (in mol atoms) of solid $A$ and solid $AB$ present at $599\\text{ K}$ after $E_1$ freezes.',
+        'Determine how many moles of formula units of $AB$ formed during primary crystallization versus during the eutectic reaction.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation:
+            'Apply the lever rule at $601\\text{ K}$ between $L(0.25)$ and $AB(0.50)$ with fulcrum $x_B = 0.40$.',
+          equation:
+            'f_{AB} = \\frac{0.40 - 0.25}{0.50 - 0.25} = 0.60 \\implies n_{AB,\\text{prim}} = 1.20,\\quad n_L = 0.80\\,\\text{mol atoms}',
+          answer: '1.20 mol atoms primary AB,  0.80 mol atoms eutectic liquid L(0.25)',
+        },
+        {
+          part: '(b)',
+          explanation:
+            'At $599\\text{ K}$, apply the lever rule across the full sub-system $[A(0), AB(0.50)]$.',
+          equation:
+            'f_{AB,\\text{tot}} = \\frac{0.40 - 0}{0.50 - 0} = 0.80 \\implies n_{AB,\\text{tot}} = 1.60,\\quad n_A = 0.40\\,\\text{mol atoms}',
+          answer: '1.60 mol atoms total AB,  0.40 mol atoms solid A',
+        },
+        {
+          part: '(c)',
+          explanation:
+            'Subtract primary $AB$ from total $AB$, and divide by $2$ atoms per formula unit of $AB$.',
+          equation:
+            'n(AB_{\\text{prim}}) = \\frac{1.20}{2} = 0.60\\,\\text{mol}, \\quad n(AB_{\\text{eut}}) = \\frac{1.60 - 1.20}{2} = 0.20\\,\\text{mol}',
+          answer: '0.60 mol formula units primary AB;  0.20 mol formula units eutectic AB',
+        },
+      ],
+      examinerNote:
+        'Check atom conservation: $2.00$ total atoms $= 1.20\\,A + 0.80\\,B$. In $0.80\\,\\text{mol } AB$ plus $0.40\\,\\text{mol } A$, we get $0.80 + 0.40 = 1.20\\,A$ and $0.80\\,B$ — exact match.',
+    },
   ],
 
   ternary_triangles: [
     {
       id: 'p4_salt_evaporation',
-      code: 'Problem 4.1',
+      code: 'Problem 6.1',
       title: 'Isothermal Evaporation Yield in an Aqueous Ternary Salt System',
-      level: 'National Final',
+      level: 'Preparatory',
       context:
         'Consider an isothermal $\\text{H}_2\\text{O}$–$A$–$B$ solubility diagram (mass fractions) where pure anhydrous salts $A$ and $B$ coexist with saturated solution at the invariant point $E = (w_{\\text{H}_2\\text{O}}, w_A, w_B) = (0.64, 0.24, 0.12)$. An unsaturated feed of mass $m_0 = 100.0\\text{ g}$ has composition $(0.80, 0.16, 0.04)$. Pure water is evaporated isothermally until the liquid just reaches $E$ (before any solid $B$ precipitates).',
       parts: [
@@ -322,9 +697,9 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
     },
     {
       id: 'p4_alkemade_triangle',
-      code: 'Problem 4.2',
+      code: 'Problem 6.2',
       title: 'Alkemade Sub-Triangle Identification & Phase Fractions',
-      level: 'IChO Gold',
+      level: 'National Final',
       context:
         'A ternary solid-state system $A$–$B$–$C$ contains a congruent binary compound $BC = (0.00, 0.50, 0.50)$ and a congruent ternary compound $T = ABC = (0.36, 0.32, 0.32)$. The Alkemade triangulation includes the compatibility sub-triangle $(B, BC, T)$ with pure $B = (0, 1, 0)$. Consider a solidified equilibrium mixture of overall composition $P = (0.18, 0.44, 0.38)$.',
       parts: [
@@ -359,7 +734,48 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
         },
       ],
       examinerNote:
-        'If any solved fraction turns out negative, the mixture lies *outside* that sub-triangle — simply switch to the adjacent Alkemade triangle across the edge corresponding to the negative vertex.',
+        'If any solved fraction turns out negative, the mixture lies outside that sub-triangle — simply switch to the adjacent Alkemade triangle across the edge corresponding to the negative vertex.',
+    },
+    {
+      id: 'p4_lle_extraction',
+      code: 'Problem 6.3',
+      title: 'Single-Stage Ternary Liquid–Liquid Extraction Balance',
+      level: 'IChO Gold',
+      context:
+        'In a ternary extraction system (water $A$, solute $B$, organic extractant $C$), a feed mixture of mass $m_F = 100.0\\text{ g}$ has composition $F = (w_A, w_B, w_C) = (0.50, 0.25, 0.25)$. It splits along an equilibrium tie-line connecting the aqueous raffinate $L_1 = (0.72, 0.24, 0.04)$ and the organic extract $L_2 = (0.06, 0.27, 0.67)$.',
+      parts: [
+        'Prove algebraically that overall point $F$ lies strictly on the tie-line segment connecting $L_1$ and $L_2$.',
+        'Calculate the masses $m_{L1}$ (raffinate) and $m_{L2}$ (extract) obtained after settling.',
+        'Compute the fraction of total solute $B$ recovered in the organic extract layer $L_2$.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation:
+            'Find the linear interpolation parameter $t = (w_A^F - w_A^{L1})/(w_A^{L2} - w_A^{L1})$ and verify that $w_B$ and $w_C$ match identically.',
+          equation:
+            't = \\frac{0.50 - 0.72}{0.06 - 0.72} = \\frac{1}{3} \\implies \\tfrac{2}{3}(0.24)+\\tfrac{1}{3}(0.27)=0.25,\\; \\tfrac{2}{3}(0.04)+\\tfrac{1}{3}(0.67)=0.25',
+          answer: 'Exact collinearity confirmed with t = 1/3 (strictly between 0 and 1)',
+        },
+        {
+          part: '(b)',
+          explanation:
+            'Multiply total feed mass by the inverse-arm tie-line fractions $1 - t = 2/3$ and $t = 1/3$.',
+          equation:
+            'm_{L1} = 100.0 \\times \\frac{2}{3} = 66.67\\,\\text{g}, \\qquad m_{L2} = 100.0 \\times \\frac{1}{3} = 33.33\\,\\text{g}',
+          answer: 'm_L1 = 66.67 g (raffinate),  m_L2 = 33.33 g (extract)',
+        },
+        {
+          part: '(c)',
+          explanation:
+            'Divide the mass of $B$ inside $L_2$ by the initial mass of $B$ ($25.00\\text{ g}$).',
+          equation:
+            '\\text{Recovery} = \\frac{33.33 \\times 0.27}{100.0 \\times 0.25} = \\frac{9.00}{25.00} = 0.360',
+          answer: '36.0% of solute B extracted into the organic layer in one stage',
+        },
+      ],
+      examinerNote:
+        'A higher tie-line slope favoring $L_2$ raises the solute concentration there ($0.27 > 0.24$), yet total recovery still depends heavily on the *phase mass ratio* $m_{L2}/m_{L1}$—adding more solvent $C$ slides $F$ right toward $L_2$ and dramatically boosts recovery.',
     },
   ],
 };

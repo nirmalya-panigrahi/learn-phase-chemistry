@@ -2,6 +2,7 @@ import {useCallback, useState} from 'react';
 import {clampToSimplex} from '../math/ternary';
 import type {
   BinaryMode,
+  PurePhaseMode,
   SectionId,
   SharedThermoState,
   SolidLiquidMode,
@@ -16,6 +17,7 @@ export const DEFAULT_THERMO_STATE: SharedThermoState = {
   compositionX: 0.36,
   omegaKJ: 10.0,
   asymmetryKJ: 0.8,
+  purePhaseMode: 'normal',
   binaryMode: 'pos_azeo',
   solidLiquidMode: 'congruent',
   solidTempK: 820,
@@ -43,7 +45,7 @@ export function useThermoState() {
     if (!Number.isFinite(pressureBar)) return;
     setState((prev) => ({
       ...prev,
-      pressureBar: Math.max(0.2, Math.min(8.0, pressureBar)),
+      pressureBar: Math.max(0.05, Math.min(8.0, pressureBar)),
     }));
   }, []);
 
@@ -69,6 +71,10 @@ export function useThermoState() {
       ...prev,
       asymmetryKJ: Math.max(-4.0, Math.min(4.0, asymmetryKJ)),
     }));
+  }, []);
+
+  const setPurePhaseMode = useCallback((purePhaseMode: PurePhaseMode) => {
+    setState((prev) => ({...prev, purePhaseMode}));
   }, []);
 
   const setBinaryMode = useCallback((binaryMode: BinaryMode) => {
@@ -124,6 +130,7 @@ export function useThermoState() {
     setCompositionX,
     setOmegaKJ,
     setAsymmetryKJ,
+    setPurePhaseMode,
     setBinaryMode,
     setSolidLiquidMode,
     setSolidTempK,

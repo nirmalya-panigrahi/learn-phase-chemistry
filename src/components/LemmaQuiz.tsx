@@ -4,26 +4,78 @@ import type {LemmaQuestion} from '../data/lemmaQuestions';
 
 interface LemmaQuizProps {
   question: LemmaQuestion;
+  bonusQuestion?: LemmaQuestion;
   id: string;
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
-export function LemmaQuiz({question, id}: LemmaQuizProps) {
-  const [selected, setSelected] = useState<number | null>(null);
+export function LemmaQuiz({question, bonusQuestion, id}: LemmaQuizProps) {
+  const questions = bonusQuestion ? [question, bonusQuestion] : [question];
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [answers, setAnswers] = useState<(number | null)[]>(() =>
+    questions.map(() => null)
+  );
+
+  const current = questions[activeIdx];
+  const selected = answers[activeIdx] ?? null;
   const isAnswered = selected !== null;
-  const isCorrect = selected === question.correctIndex;
+  const isCorrect = selected === current.correctIndex;
+
+  const setChoice = (choice: number | null) => {
+    setAnswers((prev) => {
+      const next = [...prev];
+      next[activeIdx] = choice;
+      return next;
+    });
+  };
 
   return (
     <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg p-4 space-y-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <h4 className="text-xs font-semibold text-[#0F172A]">
-          Quick Check Question
-        </h4>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <h4 className="text-xs font-semibold text-[#0F172A]">
+            Olympiad Quick Check
+          </h4>
+          {questions.length > 1 && (
+            <div
+              role="tablist"
+              aria-label={`Practice questions for ${id}`}
+              className="inline-flex items-center gap-0.5 p-0.5 bg-[#F1F5F9] rounded"
+            >
+              {questions.map((_, qIdx) => {
+                const active = qIdx === activeIdx;
+                const qAns = answers[qIdx];
+                const solvedMark =
+                  qAns === questions[qIdx].correctIndex ? ' ●' : '';
+                return (
+                  <button
+                    key={qIdx}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveIdx(qIdx)}
+                    className={`px-2 py-0.5 text-[11px] font-mono rounded transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#FFFFFF] text-[#0F172A] shadow-xs font-semibold'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    Q{qIdx + 1}
+                    {solvedMark && (
+                      <span className="text-[#0F766E]">{solvedMark}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {isAnswered && (
           <button
             type="button"
-            onClick={() => setSelected(null)}
+            onClick={() => setChoice(null)}
             className="text-xs font-medium text-[#64748B] hover:text-[#0F172A] cursor-pointer"
           >
             Try again
@@ -32,20 +84,20 @@ export function LemmaQuiz({question, id}: LemmaQuizProps) {
       </div>
 
       <p className="text-sm leading-relaxed text-[#0F172A]">
-        <RichMathText text={question.prompt} />
+        <RichMathText text={current.prompt} />
       </p>
 
       <div
         role="radiogroup"
-        aria-labelledby={`quiz-label-${id}`}
+        aria-labelledby={`quiz-label-${id}-${activeIdx}`}
         className="grid grid-cols-1 sm:grid-cols-2 gap-2"
       >
-        <span id={`quiz-label-${id}`} className="sr-only">
-          Answer choices for lemma question
+        <span id={`quiz-label-${id}-${activeIdx}`} className="sr-only">
+          Answer choices for lemma question {activeIdx + 1}
         </span>
-        {question.options.map((opt, idx) => {
+        {current.options.map((opt, idx) => {
           const isChoiceSelected = selected === idx;
-          const isRightChoice = idx === question.correctIndex;
+          const isRightChoice = idx === current.correctIndex;
 
           let toneClass =
             'border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#334155]';
@@ -66,7 +118,7 @@ export function LemmaQuiz({question, id}: LemmaQuizProps) {
               type="button"
               role="radio"
               aria-checked={isChoiceSelected}
-              onClick={() => setSelected(idx)}
+              onClick={() => setChoice(idx)}
               className={`text-left px-3 py-2.5 rounded-md border text-xs sm:text-[13px] leading-snug transition-colors flex items-start gap-2.5 cursor-pointer ${toneClass}`}
             >
               <span className="font-mono text-[11px] font-semibold shrink-0 mt-0.5">
@@ -90,7 +142,7 @@ export function LemmaQuiz({question, id}: LemmaQuizProps) {
             {isCorrect ? '● Correct.' : '✖ Not quite.'}
           </span>
           <span className="text-[#334155]">
-            <RichMathText text={question.explanation} />
+            <RichMathText text={current.explanation} />
           </span>
         </div>
       )}

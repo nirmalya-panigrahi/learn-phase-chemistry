@@ -1,7 +1,10 @@
 import {ChevronDown} from 'lucide-react';
 import {useState} from 'react';
 import {LEMMA_DEEP_GUIDES} from '../data/lemmaDeepGuides';
-import {LEMMA_QUESTIONS} from '../data/lemmaQuestions';
+import {
+  LEMMA_BONUS_QUESTIONS,
+  LEMMA_QUESTIONS,
+} from '../data/lemmaQuestions';
 import {LemmaQuiz} from './LemmaQuiz';
 import {MathFormula} from './MathFormula';
 import {RichMathText} from './RichMathText';
@@ -16,6 +19,7 @@ function LemmaCard({lemma, index}: {lemma: LemmaSpec; index: number}) {
   const [showDetails, setShowDetails] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const question = LEMMA_QUESTIONS[lemma.id];
+  const bonusQuestion = LEMMA_BONUS_QUESTIONS[lemma.id];
   const guide = LEMMA_DEEP_GUIDES[lemma.id];
 
   return (
@@ -149,8 +153,14 @@ function LemmaCard({lemma, index}: {lemma: LemmaSpec; index: number}) {
         </div>
       </div>
 
-      {/* Interactive multiple-choice question for this lemma */}
-      {question && <LemmaQuiz id={lemma.id} question={question} />}
+      {/* Interactive multiple-choice questions for this lemma */}
+      {question && (
+        <LemmaQuiz
+          id={lemma.id}
+          question={question}
+          bonusQuestion={bonusQuestion}
+        />
+      )}
 
       {/* Progressive disclosure for Limits, IChO Use Cases, Pitfalls */}
       <div>

@@ -248,3 +248,60 @@ describe('IChO extended math modules', () => {
     expect(evaluateTammannArrest(0.95, 0.1, 0.3, 0.9, 40)).toBe(0);
   });
 });
+
+import {
+  PURE_SUBSTANCES,
+  analyzePurePhaseState,
+  computeBoilingTempK,
+  generateMuVsTempCurves,
+} from '../math/purePhases';
+import {
+  computeColligativeShifts,
+  computeSolutionActivity,
+} from '../math/solutionsActivity';
+
+describe('purePhases Clapeyron & Clausius-Clapeyron engine', () => {
+  it('gives negative Clapeyron slope for water anomaly and positive for normal substance', () => {
+    const water = analyzePurePhaseState('water_anomaly', 290, 1.0);
+    const normal = analyzePurePhaseState('normal', 300, 1.0);
+    expect(water.clapeyronSlopeBarPerK).toBeLessThan(0);
+    expect(normal.clapeyronSlopeBarPerK).toBeGreaterThan(0);
+  });
+
+  it('detects sublimation-only regime below triple-point pressure', () => {
+    const lowP = analyzePurePhaseState('normal', 250, 0.01);
+    expect(lowP.sublimationOnly).toBe(true);
+    expect(lowP.stablePhase).toBe('Solid');
+  });
+
+  it('shifts boiling point strongly with pressure via Clausius-Clapeyron', () => {
+    const tbLow = computeBoilingTempK(PURE_SUBSTANCES.water_anomaly, 0.5);
+    const tbHigh = computeBoilingTempK(PURE_SUBSTANCES.water_anomaly, 2.0);
+    expect(tbHigh).toBeGreaterThan(tbLow + 30);
+
+    const mu = generateMuVsTempCurves('water_anomaly', 1.0);
+    expect(mu.samples.length).toBeGreaterThan(10);
+  });
+});
+
+describe('solutionsActivity Raoult, Henry & colligative engine', () => {
+  it('reduces to ideal Raoult = Henry law when Omega = 0', () => {
+    const ideal = computeSolutionActivity(300, 0, 1.0, 0.6);
+    expect(ideal.kHenry1).toBeCloseTo(1.0, 6);
+    expect(ideal.gamma1InfR).toBeCloseTo(1.0, 6);
+    expect(ideal.standardStateShiftKJ).toBeCloseTo(0, 6);
+  });
+
+  it('preserves exact Raoult/Henry activity ratio gammaR / gammaH = kH / p1*', () => {
+    const real = computeSolutionActivity(300, 2.5, 1.0, 0.6);
+    const mid = real.samples[20];
+    expect(mid.gamma1R / mid.gamma1H).toBeCloseTo(real.kHenry1 / real.p1Star, 6);
+  });
+
+  it('computes aqueous colligative depression, elevation, and osmotic pressure accurately', () => {
+    const res = computeColligativeShifts(0.05, 2.6, 298.15);
+    expect(res.deltaTfK).toBeCloseTo(0.2418, 3);
+    expect(res.deltaTbK).toBeCloseTo(0.06656, 3);
+    expect(res.osmoticBar).toBeCloseTo(3.2226, 2);
+  });
+});

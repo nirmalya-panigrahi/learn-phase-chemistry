@@ -15,6 +15,114 @@ export interface LemmaDeepGuide {
  * guidance mapped to each of the 10 IChO lemma IDs.
  */
 export const LEMMA_DEEP_GUIDES: Record<string, LemmaDeepGuide> = {
+  chemical_potential_slopes: {
+    intuition:
+      'For a pure substance, every phase has its own free-energy plane $\\mu(T, P)$ floating in $(T, P, \\mu)$ space. Raising temperature tilts every plane downward because molar entropy is positive ($-S_m < 0$). Gases hold far more disorder than liquids, and liquids slightly more than solids ($S_g \\gg S_\\ell > S_s$), so the gas plane dives steeply and eventually undercuts the liquid, which earlier undercut the solid. Raising pressure pushes every plane upward in proportion to molar volume ($+V_m > 0$): gas shoots up dramatically while compact solids and liquids barely budge.',
+    derivationSteps: [
+      {
+        label: '1. Reduce the fundamental differential to $C = 1$',
+        equation:
+          'G = n\\mu(T, P) \\implies d\\mu = -S_m\\,dT + V_m\\,dP',
+        note: 'For a single pure component, molar Gibbs energy and chemical potential are identical functions of $(T, P)$.',
+      },
+      {
+        label: '2. Read first and second temperature derivatives',
+        equation:
+          '\\left(\\frac{\\partial\\mu}{\\partial T}\\right)_P = -S_m < 0, \\qquad \\left(\\frac{\\partial^2\\mu}{\\partial T^2}\\right)_P = -\\frac{C_{p,m}}{T} < 0',
+        note: 'Positive heat capacity forces every $\\mu(T)$ curve to bend strictly concave downward—never upward.',
+      },
+      {
+        label: '3. Compare pressure sensitivity across phases',
+        equation:
+          '\\Delta\\mu_{\\text{cond}} \\approx V_m\\,\\Delta P, \\qquad \\Delta\\mu_{\\text{gas}} = RT\\ln\\!\\left(\\frac{P}{P^\\circ}\\right)',
+        note: 'A tenfold jump in pressure shifts $\\mu_g$ by $+RT\\ln 10 \\approx +5.7\\text{ kJ/mol}$ at $300\\text{ K}$, while moving $\\mu_\\ell$ by only $\\sim 20\\text{ J/mol}$.',
+      },
+    ],
+    diagramReading:
+      'In Chapter 01, drag the pressure slider from $0.1\\text{ bar}$ to $5\\text{ bar}$ while watching the $\\mu(T)$ curves below. The dashed teal gas curve lifts dramatically—pushing $T_b$ sharply right—while the solid and liquid lines barely move. Below $P_{\\text{tp}}$, the gas line drops so low it intercepts the solid directly (sublimation).',
+  },
+
+  clapeyron_clausius: {
+    intuition:
+      'A phase boundary on a $P$–$T$ map is simply the intersection seam where two floating $\\mu(T, P)$ planes cross. Moving a tiny step $(dT, dP)$ along that seam keeps both phases equally stable, so both chemical potentials must drop by the exact same amount: $d\\mu^\\alpha = d\\mu^\\beta$. Equating those changes turns entropy and volume differences directly into the slope $dP/dT$. When a substance expands on freezing like water ice, $\\Delta_{\\text{fus}}V < 0$, forcing the melting seam to tilt backward to the left.',
+    derivationSteps: [
+      {
+        label: '1. Equate chemical-potential changes along coexistence',
+        equation:
+          '-S_m^\\alpha\\,dT + V_m^\\alpha\\,dP = -S_m^\\beta\\,dT + V_m^\\beta\\,dP \\implies \\frac{dP}{dT} = \\frac{\\Delta S_m}{\\Delta V_m}',
+        note: 'Substitute reversible latent heat $\\Delta S_m = \\Delta H_m / T$ to obtain the exact Clapeyron equation for any first-order transition.',
+      },
+      {
+        label: '2. Simplify for vaporization or sublimation',
+        equation:
+          '\\Delta V_m \\approx V_g = \\frac{RT}{P} \\implies \\frac{d\\ln P}{dT} = \\frac{\\Delta_{\\text{vap}}H_m}{RT^2}',
+        note: 'This assumes $V_g \\gg V_{\\text{cond}}$ and ideal vapor behavior—valid far below the critical point $(T_c, P_c)$.',
+      },
+      {
+        label: '3. Integrate assuming constant $\\Delta H_m$',
+        equation:
+          '\\ln\\!\\left(\\frac{P_2}{P_1}\\right) = -\\frac{\\Delta H_m}{R}\\!\\left(\\frac{1}{T_2} - \\frac{1}{T_1}\\right)',
+        note: 'At the triple point, Hess’s law requires $\\Delta_{\\text{sub}}H_m = \\Delta_{\\text{fus}}H_m + \\Delta_{\\text{vap}}H_m$, so the sublimation line meets the triple point more steeply than vaporization.',
+      },
+    ],
+    diagramReading:
+      'Toggle between Normal Substance and Water Anomaly on Chapter 01 and inspect the Clapeyron readout. Normal substances have positive $dP/dT$ (solid favored by compression); water has negative $dP/dT \\approx -135\\text{ bar/K}$ (liquid favored by compression).',
+  },
+
+  raoult_henry_standard_states: {
+    intuition:
+      'Inside a mixture, a molecule of species 1 feels different neighbors than in pure liquid 1. If $1$–$2$ attractions are weaker than average ($\\Omega > 0$), species 1 escapes more readily into vapor than Raoult’s law predicts ($p_1 > x_1 p_1^*$, $\\gamma_1^R > 1$). When $x_1$ is tiny, every molecule of 1 is surrounded almost entirely by 2, so its escape tendency settles onto a straight line of slope $k_{H,1}$ (Henry’s law). Raoult and Henry simply pick opposite ends of the composition axis to define $\\gamma = 1$ — the actual physical $\\mu_1$ and $p_1$ never change.',
+    derivationSteps: [
+      {
+        label: '1. Express vapor-liquid equilibrium for ideal vapor',
+        equation:
+          '\\mu_1^\\ell = \\mu_1^\\circ(T,P) + RT\\ln(\\gamma_1 x_1) = \\mu_1^g(T,P^\\circ) + RT\\ln\\!\\left(\\frac{p_1}{P^\\circ}\\right)',
+        note: 'Using the pure-liquid standard state ($\\mu_1^{\\circ,R} = \\mu_1^{g,\\circ} + RT\\ln(p_1^*/P^\\circ)$) yields $p_1 = \\gamma_1^R x_1 p_1^*$.',
+      },
+      {
+        label: '2. Switch to the Henry infinite-dilution standard state',
+        equation:
+          'k_{H,1} \\equiv \\lim_{x_1 \\to 0}\\frac{p_1}{x_1} = \\gamma_1^{\\infty,R}\\,p_1^*, \\qquad p_1 = \\gamma_1^H x_1 k_{H,1}',
+        note: 'Equating the two expressions for $p_1$ forces $\\gamma_1^R = \\gamma_1^{\\infty,R}\\,\\gamma_1^H$ at every single composition.',
+      },
+      {
+        label: '3. Shift between reference chemical potentials',
+        equation:
+          '\\mu_1^{\\circ, H} - \\mu_1^{\\circ, R} = RT\\ln\\gamma_1^{\\infty,R} = RT\\ln\\!\\left(\\frac{k_{H,1}}{p_1^*}\\right)',
+        note: 'In a symmetric regular solution, $\\ln\\gamma_1^R = (\\Omega/RT)(1 - x_1)^2$, giving $\\gamma_1^{\\infty,R} = e^{\\Omega/RT}$ and $\\ln\\gamma_1^H = (\\Omega/RT)(x_1^2 - 2x_1)$.',
+      },
+    ],
+    diagramReading:
+      'In Chapter 02, drag the mapped $\\Omega$ slider above zero. The real blue $p_1$ curve arches above the faded Raoult line while hugging the dotted amber Henry tangent at $x_1 \\to 0$. Drag $\\Omega$ negative to flip the deviation downward ($k_{H,1} < p_1^*$).',
+  },
+
+  colligative_excess_functions: {
+    intuition:
+      'All four colligative properties share one microscopic cause: dissolving non-volatile solute lowers the solvent’s mole fraction ($x_s < 1$) and adds mixing entropy, dropping the liquid chemical potential line $\\mu_\\ell(T)$ vertically downward by $RT\\ln x_s$. Because pure solid ice and pure vapor are untouched, the lowered liquid line now meets solid further left (freezing-point depression) and meets vapor further right (boiling-point elevation). Across a semipermeable membrane, pressing on the solution with osmotic pressure $\\Pi$ raises $\\mu_\\ell$ back up by $V_s\\Pi$ until equilibrium returns.',
+    derivationSteps: [
+      {
+        label: '1. Balance solvent chemical potential across a membrane',
+        equation:
+          '\\mu_s^*(T, P) = \\mu_s^*(T, P + \\Pi) + RT\\ln x_s \\approx \\mu_s^*(T, P) + V_{m,s}\\Pi + RT\\ln x_s',
+        note: 'In dilute solutions, $\\ln x_s = \\ln(1 - x_{\\text{solute}}) \\approx -x_{\\text{solute}}$, giving van ’t Hoff’s law $\\Pi = i c R T$.',
+      },
+      {
+        label: '2. Shift boiling and freezing crossings',
+        equation:
+          '\\Delta T_f = \\frac{RT_m^2}{\\Delta_{\\text{fus}}H_s}\\,x_{\\text{eff}} = i K_f m, \\qquad \\Delta T_b = \\frac{RT_b^2}{\\Delta_{\\text{vap}}H_s}\\,x_{\\text{eff}} = i K_b m',
+        note: 'Electrolytes multiply the effective particle count by $i = 1 + (\\nu - 1)\\alpha$, where $\\nu$ is the number of ions per formula unit.',
+      },
+      {
+        label: '3. Separate enthalpic and entropic non-ideality',
+        equation:
+          'S_m^E = -\\left(\\frac{\\partial G_m^E}{\\partial T}\\right)_{P,x}, \\qquad H_m^E = G_m^E + T S_m^E',
+        note: 'Whenever an empirical interaction parameter $\\Omega(T) = a - bT$ depends on $T$, the mixture has non-zero excess entropy $S_m^E = b x_1 x_2$.',
+      },
+    ],
+    diagramReading:
+      'In Chapter 02’s lower plot, watch the amber $G^E$ parabola shift total $\\Delta_{\\text{mix}}G$ above or below the ideal dashed curve. In the right panel, increase molality $m$ or van ’t Hoff factor $i$ to observe how even a tiny $|\\Delta\\mu_s|$ of tens of joules per mole generates bars of osmotic pressure.',
+  },
+
   common_tangent_equality: {
     intuition:
       'Think of a mixture at overall composition $x_0$ as choosing whether to stay a single uniform fluid or split into two droplets $\\alpha$ and $\\beta$ whose mole-weighted average is still $x_0$. Geometrically, any split lies on the straight chord connecting $(x_\\alpha, G_m(x_\\alpha))$ and $(x_\\beta, G_m(x_\\beta))$. Nature lowers $G_m$ as far as geometrically possible by stretching a taut string beneath the entire free-energy landscape — the lower convex hull. Wherever that string bridges a gap without touching the curve, two coexisting phases share the exact same slope and vertical intercepts.',
@@ -201,7 +309,7 @@ export const LEMMA_DEEP_GUIDES: Record<string, LemmaDeepGuide> = {
       },
     ],
     diagramReading:
-      'Enable the “Overlay Schröder–van Laar liquidus” checkbox on Chapter 03 and vary $\\Delta_{\\text{fus}}H_A$ and $\\Delta_{\\text{fus}}H_B$. Raising $\\Delta_{\\text{fus}}H_A$ lifts and flattens the left branch, shifting the eutectic composition $x_E$ toward pure $A$.',
+      'Enable the “Overlay Schröder–van Laar liquidus” checkbox on Chapter 05 and vary $\\Delta_{\\text{fus}}H_A$ and $\\Delta_{\\text{fus}}H_B$. Raising $\\Delta_{\\text{fus}}H_A$ lifts and flattens the left branch, shifting the eutectic composition $x_E$ toward pure $A$.',
   },
 
   eutectic_peritectic_tammann: {

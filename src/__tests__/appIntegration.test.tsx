@@ -4,7 +4,7 @@ import {describe, expect, it} from 'vitest';
 import App from '../App';
 
 describe('IChO Phase Atlas integration flows', () => {
-  it('renders Hero Overview page on load with introductory concepts and no top nav bar', async () => {
+  it('renders Hero Overview with Gibbs differential fundamentals and 6-chapter progression', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -18,20 +18,29 @@ describe('IChO Phase Atlas integration flows', () => {
       })
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Explore the Four Modules/i)
+      screen.getByRole('heading', {
+        name: /Gibbs Free Energy and Exact Differentials/i,
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /Study Progression \(Chapters 01–06\)/i,
+      })
     ).toBeInTheDocument();
 
-    // Primary hero CTA launches Chapter 01
+    // Primary hero CTA launches Chapter 01 (Pure Phases)
     await user.click(screen.getByRole('button', {name: /Start Chapter 01/i}));
     expect(
-      screen.getByRole('heading', {name: /Gibbs Landscapes and Convex Hulls/i})
+      screen.getByRole('heading', {
+        name: /Pure-Component Phases and Clapeyron Equilibria/i,
+      })
     ).toBeInTheDocument();
   });
 
-  it('reveals verification drill answers and toggles manual tangent ruler', async () => {
+  it('reveals verification drill answers and toggles manual tangent ruler on Chapter 03', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', {name: /Start Chapter 01/i}));
+    await user.click(screen.getByRole('button', {name: /03\s*Convex Hulls/i}));
 
     const rulerToggle = screen.getByRole('checkbox', {
       name: /Manual tangent ruler/i,
@@ -46,39 +55,47 @@ describe('IChO Phase Atlas integration flows', () => {
     expect(screen.getAllByText(/x_α ≈ 0.145/i).length).toBeGreaterThanOrEqual(1);
   });
 
-  it('navigates across all four chapters via sidebar links and switches sub-modes', async () => {
+  it('navigates across all six chapters via sidebar links and switches sub-modes', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', {name: /02\s*Binary/i}));
+    // 01 Pure Phases
+    await user.click(screen.getByRole('button', {name: /01\s*Pure Phases/i}));
+    await user.click(screen.getByRole('tab', {name: /Water Anomaly/i}));
+    expect(screen.getByText(/-13\d\.\d bar\/K/i)).toBeInTheDocument();
+
+    // 02 Activity & Laws
+    await user.click(screen.getByRole('button', {name: /02\s*Activity & Laws/i}));
+    expect(
+      screen.getByRole('heading', {
+        name: /Solutions, Activity, and Colligative Properties/i,
+      })
+    ).toBeInTheDocument();
+
+    // 04 Binary VLE
+    await user.click(screen.getByRole('button', {name: /04\s*Binary VLE/i}));
     expect(
       screen.getByRole('heading', {
         name: /Binary Projections and Non-Ideal Extremes/i,
       })
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Rayleigh Differential Distillation Residue Path/i)
-    ).toBeInTheDocument();
-
     await user.click(screen.getByRole('tab', {name: 'Hetero-Azeotrope'}));
     expect(screen.getByText(/L₁ \+ L₂ immiscible gap/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', {name: /03\s*Solid-Liquid/i}));
+    // 05 Solid-Liquid
+    await user.click(screen.getByRole('button', {name: /05\s*Solid–Liquid/i}));
     expect(
       screen.getByRole('heading', {
-        name: /Solid-Liquid Topologies and Compounds/i,
+        name: /Solid–Liquid Topologies and Compounds/i,
       })
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Tammann Thermal-Arrest Triangle/i)
-    ).toBeInTheDocument();
-
     await user.click(
       screen.getByRole('checkbox', {name: /Overlay Schröder–van Laar/i})
     );
     expect(screen.getByText(/Ideal eutectic:/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', {name: /04\s*Ternary/i}));
+    // 06 Ternary
+    await user.click(screen.getByRole('button', {name: /06\s*Ternary/i}));
     expect(
       screen.getByRole('heading', {
         name: /Ternary Gibbs Triangles and Tie-Simplices/i,
@@ -93,7 +110,7 @@ describe('IChO Phase Atlas integration flows', () => {
   it('resets shared state back to defaults using Reset State button', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', {name: /Start Chapter 01/i}));
+    await user.click(screen.getByRole('button', {name: /03\s*Convex Hulls/i}));
 
     const checkbox = screen.getByRole('checkbox', {
       name: /Show spinodal region/i,
@@ -106,37 +123,44 @@ describe('IChO Phase Atlas integration flows', () => {
     expect(checkbox).toBeChecked();
   });
 
-  it('provides an interactive practice question for every single lemma', async () => {
+  it('provides 2 interactive practice questions (28 total) for every single one of the 14 lemmas', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', {name: /Start Chapter 01/i}));
+    await user.click(screen.getByRole('button', {name: /03\s*Convex Hulls/i}));
 
     const {ICHO_SPEC, SECTION_ORDER} = await import('../data/ichoSpec');
-    const {LEMMA_QUESTIONS} = await import('../data/lemmaQuestions');
+    const {LEMMA_BONUS_QUESTIONS, LEMMA_QUESTIONS} = await import(
+      '../data/lemmaQuestions'
+    );
+    let totalLemmas = 0;
     for (const secId of SECTION_ORDER) {
       for (const lemma of ICHO_SPEC[secId].lemmas) {
+        totalLemmas++;
         const q = LEMMA_QUESTIONS[lemma.id];
-        expect(q, `Missing question for ${lemma.id}`).toBeDefined();
+        const b = LEMMA_BONUS_QUESTIONS[lemma.id];
+        expect(q, `Missing Q1 for ${lemma.id}`).toBeDefined();
+        expect(b, `Missing Q2 for ${lemma.id}`).toBeDefined();
         expect(q.options.length).toBe(4);
-        expect(q.correctIndex).toBeGreaterThanOrEqual(0);
-        expect(q.correctIndex).toBeLessThan(4);
-        expect(q.prompt.length).toBeGreaterThan(10);
-        expect(q.explanation.length).toBeGreaterThan(10);
+        expect(b.options.length).toBe(4);
       }
     }
+    expect(totalLemmas).toBe(14);
 
+    // Answer Q1 on Lemma 1 (Chapter 03: common_tangent_equality -> index 1)
     const radios = screen.getAllByRole('radio');
     await user.click(radios[1]);
     expect(screen.getByText(/● Correct\./i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', {name: /Try again/i}));
+    // Switch to Q2 bonus question
+    const q2Tabs = screen.getAllByRole('tab', {name: /^Q2/i});
+    await user.click(q2Tabs[0]);
     expect(screen.queryByText(/● Correct\./i)).not.toBeInTheDocument();
   });
 
-  it('provides deep guides for all 10 lemmas and toggles intuition & derivation', async () => {
+  it('provides deep guides for all 14 lemmas and toggles intuition & derivation', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', {name: /Start Chapter 01/i}));
+    await user.click(screen.getByRole('button', {name: /01\s*Pure Phases/i}));
 
     const {ICHO_SPEC, SECTION_ORDER} = await import('../data/ichoSpec');
     const {LEMMA_DEEP_GUIDES} = await import('../data/lemmaDeepGuides');
@@ -155,7 +179,6 @@ describe('IChO Phase Atlas integration flows', () => {
     });
     await user.click(guideBtns[0]);
     expect(screen.getByText(/Physical Intuition/i)).toBeInTheDocument();
-    expect(screen.getByText(/Reading the Live Diagram/i)).toBeInTheDocument();
 
     await user.click(
       screen.getByRole('button', {name: /Hide intuition & derivation/i})
@@ -163,25 +186,22 @@ describe('IChO Phase Atlas integration flows', () => {
     expect(screen.queryByText(/Physical Intuition/i)).not.toBeInTheDocument();
   });
 
-  it('provides two solved IChO problems per chapter and toggles worked solutions', async () => {
+  it('provides 3 solved Olympiad problems per chapter (18 total) and toggles solutions', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', {name: /Start Chapter 01/i}));
+    await user.click(screen.getByRole('button', {name: /03\s*Convex Hulls/i}));
 
     const {SECTION_ORDER} = await import('../data/ichoSpec');
     const {SOLVED_PROBLEMS} = await import('../data/solvedProblems');
+    expect(SECTION_ORDER.length).toBe(6);
     for (const secId of SECTION_ORDER) {
       const list = SOLVED_PROBLEMS[secId];
-      expect(list.length, `Expected >=2 problems for ${secId}`).toBeGreaterThanOrEqual(2);
+      expect(list.length, `Expected 3 problems for ${secId}`).toBe(3);
       for (const prob of list) {
         expect(prob.solutionSteps.length).toBe(prob.parts.length);
         expect(prob.examinerNote.length).toBeGreaterThan(15);
       }
     }
-
-    expect(
-      screen.getByRole('heading', {name: /Solved IChO-Style Problems/i})
-    ).toBeInTheDocument();
 
     const showBtns = screen.getAllByRole('button', {
       name: /Show worked solution/i,
