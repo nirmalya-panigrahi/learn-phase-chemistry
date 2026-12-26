@@ -1,16 +1,24 @@
 import {useMemo, useState} from 'react';
+import {ColligativeLabPanel} from '../components/ColligativeLabPanel';
 import {DiagramFrame} from '../components/DiagramFrame';
+import {ExtractionLabPanel} from '../components/ExtractionLabPanel';
+import {GasSolubilityPanel} from '../components/GasSolubilityPanel';
 import {LemmaSection} from '../components/LemmaSection';
-import {MathFormula} from '../components/MathFormula';
 import {SliderControl} from '../components/SliderControl';
 import {SolvedProblemsSection} from '../components/SolvedProblemsSection';
 import {ICHO_SPEC} from '../data/ichoSpec';
 import {SOLVED_PROBLEMS} from '../data/solvedProblems';
-import {
-  computeColligativeShifts,
-  computeSolutionActivity,
-} from '../math/solutionsActivity';
+import {computeSolutionActivity} from '../math/solutionsActivity';
 import type {SharedThermoState} from '../types/thermo';
+
+type SolutionTab = 'activity' | 'gas' | 'colligative' | 'extraction';
+
+const SOLUTION_TABS: {id: SolutionTab; label: string}[] = [
+  {id: 'activity', label: 'Activity & Excess G^E'},
+  {id: 'gas', label: 'Gas Solubility'},
+  {id: 'colligative', label: 'Colligative Lab'},
+  {id: 'extraction', label: 'Distribution & Extraction'},
+];
 
 interface SolutionsActivityPageProps {
   state: SharedThermoState;
@@ -30,19 +38,13 @@ export function SolutionsActivityPage({
   onChangeX,
 }: SolutionsActivityPageProps) {
   const spec = ICHO_SPEC.solutions_activity;
-  const [molality, setMolality] = useState(0.2);
-  const [vantHoffI, setVantHoffI] = useState(2);
+  const [activeTab, setActiveTab] = useState<SolutionTab>('activity');
 
   // Use moderate omega range for readable partial pressures while keeping shared state synced
   const activeOmega = Math.max(-4, Math.min(8, state.omegaKJ - 4));
   const analysis = useMemo(
     () => computeSolutionActivity(state.temperatureK, activeOmega, 1.0, 0.6, 80),
     [state.temperatureK, activeOmega]
-  );
-
-  const colligative = useMemo(
-    () => computeColligativeShifts(molality, vantHoffI, state.temperatureK),
-    [molality, vantHoffI, state.temperatureK]
   );
 
   const plotW = W - PAD.left - PAD.right;
@@ -109,6 +111,37 @@ export function SolutionsActivityPage({
         </p>
       </header>
 
+      <div
+        role="tablist"
+        aria-label="Solution thermodynamics modules"
+        className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#E2E8F0]/70 rounded-lg"
+      >
+        {SOLUTION_TABS.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                active
+                  ? 'bg-[#FFFFFF] text-[#0F172A] shadow-sm'
+                  : 'text-[#475569] hover:text-[#0F172A]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {activeTab === 'gas' && <GasSolubilityPanel tempK={state.temperatureK} />}
+      {activeTab === 'colligative' && <ColligativeLabPanel tempK={state.temperatureK} />}
+      {activeTab === 'extraction' && <ExtractionLabPanel />}
+
+      {activeTab === 'activity' && (
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <div className="xl:col-span-8 space-y-5">
           <DiagramFrame
@@ -272,58 +305,18 @@ export function SolutionsActivityPage({
             </dl>
           </div>
 
-          <div className="pt-4 border-t border-[#E2E8F0] space-y-3">
-            <h3 className="font-display text-sm font-semibold text-[#0F172A]">
-              Dilute Aqueous Colligative Shifts
-            </h3>
-            <SliderControl
-              id="col-m"
-              label="Molality"
-              symbolLatex="m"
-              value={molality}
-              min={0}
-              max={1.5}
-              step={0.05}
-              unit="mol/kg"
-              precision={2}
-              onChange={setMolality}
-            />
-            <SliderControl
-              id="col-i"
-              label="van ’t Hoff factor"
-              symbolLatex="i"
-              value={vantHoffI}
-              min={1}
-              max={4}
-              step={0.1}
-              precision={1}
-              onChange={setVantHoffI}
-            />
-            <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs font-mono tabular-nums pt-1">
-              <div>
-                <dt className="font-sans text-[#64748B]">Freezing −ΔTf</dt>
-                <dd className="text-[#1D4ED8] font-medium">−{colligative.deltaTfK.toFixed(2)} K</dd>
-              </div>
-              <div>
-                <dt className="font-sans text-[#64748B]">Boiling +ΔTb</dt>
-                <dd className="text-[#0F766E] font-medium">+{colligative.deltaTbK.toFixed(2)} K</dd>
-              </div>
-              <div>
-                <dt className="font-sans text-[#64748B]">Osmotic Π</dt>
-                <dd className="text-[#B45309] font-medium">{colligative.osmoticBar.toFixed(2)} bar</dd>
-              </div>
-              <div>
-                <dt className="font-sans text-[#64748B]">
-                  <MathFormula latex="|\Delta\mu_s|" />
-                </dt>
-                <dd className="text-[#0F172A] font-medium">
-                  {(colligative.muDropKJ * 1000).toFixed(1)} J/mol
-                </dd>
-              </div>
-            </dl>
+          <div className="pt-4 border-t border-[#E2E8F0] space-y-1.5 text-xs text-[#475569] leading-relaxed">
+            <div className="font-semibold text-[#0F172A]">Excess function split</div>
+            <p className="text-[#64748B]">
+              In a regular solution (<span className="font-mono">dΩ/dT = 0</span>),{' '}
+              <span className="font-mono">G^E = H^E = Ωx₁x₂</span> and{' '}
+              <span className="font-mono">S^E = 0</span>. If Ω varies with T, excess entropy{' '}
+              <span className="font-mono">S^E = −∂G^E/∂T</span> becomes non-zero.
+            </p>
           </div>
         </aside>
       </div>
+      )}
 
       <LemmaSection lemmas={spec.lemmas} />
       <SolvedProblemsSection problems={SOLVED_PROBLEMS[spec.id]} />

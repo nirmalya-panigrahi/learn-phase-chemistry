@@ -1,10 +1,12 @@
 import {useMemo, useRef, useState, type PointerEvent} from 'react';
+import {CoolingCurvePanel} from '../components/CoolingCurvePanel';
 import {DiagramFrame} from '../components/DiagramFrame';
 import {LemmaSection} from '../components/LemmaSection';
 import {SliderControl} from '../components/SliderControl';
 import {SolvedProblemsSection} from '../components/SolvedProblemsSection';
 import {ICHO_SPEC} from '../data/ichoSpec';
 import {SOLVED_PROBLEMS} from '../data/solvedProblems';
+import {computeCoolingCurve} from '../math/coolingCurve';
 import {
   computeSchroderVanLaar,
   computeTammannTriangle,
@@ -125,6 +127,31 @@ export function SolidLiquidPage({
     tammannBounds.apex,
     tammannBounds.right,
     40
+  );
+
+  const coolingCurve = useMemo(
+    () =>
+      computeCoolingCurve(
+        mapData.rows,
+        state.compositionX,
+        meta.tMinK,
+        meta.tMaxK,
+        meta.tInvariantK,
+        tammannBounds.left,
+        tammannBounds.apex,
+        tammannBounds.right,
+        40
+      ),
+    [
+      mapData.rows,
+      state.compositionX,
+      meta.tMinK,
+      meta.tMaxK,
+      meta.tInvariantK,
+      tammannBounds.left,
+      tammannBounds.apex,
+      tammannBounds.right,
+    ]
   );
 
   const mapSvgRef = useRef<SVGSVGElement | null>(null);
@@ -255,9 +282,11 @@ export function SolidLiquidPage({
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <div className="xl:col-span-8 space-y-5">
-          <DiagramFrame
-            title="Convex-Hull T–x Phase Map"
-            caption="Drag to slice competing Gibbs curves at any (x₀, T)"
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+            <div className="md:col-span-7">
+              <DiagramFrame
+                title="Convex-Hull T–x Phase Map"
+                caption="Drag to slice competing Gibbs curves at any (x₀, T)"
             legend={[
               {label: 'Liquid (L)', color: '#1D4ED8', pattern: 'solid'},
               {label: 'α solid', color: '#0F766E', pattern: 'solid'},
@@ -448,7 +477,18 @@ export function SolidLiquidPage({
                 T (K)
               </text>
             </svg>
-          </DiagramFrame>
+              </DiagramFrame>
+            </div>
+            <div className="md:col-span-5">
+              <CoolingCurvePanel
+                curve={coolingCurve}
+                xB={state.compositionX}
+                tMinK={meta.tMinK}
+                tMaxK={meta.tMaxK}
+                activeTempK={clampedTempK}
+              />
+            </div>
+          </div>
 
           <DiagramFrame
             title={`Tammann Thermal-Arrest Triangle`}

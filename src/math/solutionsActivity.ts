@@ -117,7 +117,7 @@ export function computeColligativeShifts(
   tempK: number
 ): ColligativeSnapshot {
   const safeM = Math.max(0, Math.min(2.0, molality));
-  const safeI = Math.max(1, Math.min(4, vantHoffI));
+  const safeI = Math.max(0.2, Math.min(4, vantHoffI));
   const safeT = Math.max(273.15, tempK);
   const effM = safeI * safeM;
 
@@ -132,4 +132,47 @@ export function computeColligativeShifts(
     solventActivity: xSolvent,
     muDropKJ,
   };
+}
+
+/**
+ * van 't Hoff factor for dissociation: A -> nu particles with degree alpha in [0, 1].
+ *   i = 1 + (nu - 1) * alpha
+ */
+export function vantHoffDissociation(nu: number, alpha: number): number {
+  const safeNu = Math.max(1, nu);
+  const safeA = Math.max(0, Math.min(1, alpha));
+  return 1 + (safeNu - 1) * safeA;
+}
+
+/**
+ * van 't Hoff factor for association: n A -> A_n with degree alpha in [0, 1].
+ *   i = 1 - (1 - 1/n) * alpha
+ */
+export function vantHoffAssociation(n: number, alpha: number): number {
+  const safeN = Math.max(2, n);
+  const safeA = Math.max(0, Math.min(1, alpha));
+  return 1 - (1 - 1 / safeN) * safeA;
+}
+
+/**
+ * Apparent molar mass M_obs (g/mol) from freezing-point depression:
+ *   M_obs = (Kf * soluteMassG * 1000) / (solventMassG * deltaTfK)
+ */
+export function apparentMolarMassFromTf(
+  kf: number,
+  soluteMassG: number,
+  solventMassG: number,
+  deltaTfK: number
+): number {
+  if (
+    !Number.isFinite(kf) ||
+    !Number.isFinite(soluteMassG) ||
+    !Number.isFinite(solventMassG) ||
+    !Number.isFinite(deltaTfK) ||
+    solventMassG <= 0 ||
+    deltaTfK <= 1e-6
+  ) {
+    return NaN;
+  }
+  return (kf * soluteMassG * 1000) / (solventMassG * deltaTfK);
 }

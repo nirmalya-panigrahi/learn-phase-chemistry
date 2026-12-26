@@ -12,9 +12,36 @@ export interface LemmaDeepGuide {
 
 /**
  * Deep conceptual intuition, step-by-step derivations, and diagram-reading
- * guidance mapped to each of the 10 IChO lemma IDs.
+ * guidance mapped to each of the 19 IChO lemma IDs.
  */
 export const LEMMA_DEEP_GUIDES: Record<string, LemmaDeepGuide> = {
+  gibbs_phase_rule: {
+    intuition:
+      'Think of the phase rule as counting unknowns minus equations. To describe every phase in a mixture you list temperature $T$, pressure $P$, and $(C - 1)$ mole fractions per phase — a total of $2 + P(C - 1)$ intensive variables. Equilibrium forces each component to have the exact same chemical potential in every phase, supplying $C(P - 1)$ independent equations. Subtracting equations from unknowns leaves $F = C - P + 2$. Every extra phase you demand locks away one more dial.',
+    derivationSteps: [
+      {
+        label: '1. Count intensive variables across all $P$ phases',
+        equation:
+          '\\text{Variables} = 2\\;(T, P) + P(C - 1)',
+        note: 'Within any single phase, $\\sum_{i=1}^C x_i = 1$ removes one mole fraction, leaving $(C - 1)$ independent compositions.',
+      },
+      {
+        label: '2. Count independent equilibrium constraints',
+        equation:
+          '\\mu_i^{(1)} = \\mu_i^{(2)} = \\dots = \\mu_i^{(P)} \\implies C(P - 1)\\text{ equations}',
+        note: 'Each of the $C$ components supplies $(P - 1)$ equality constraints linking the $P$ phases.',
+      },
+      {
+        label: '3. Subtract to obtain the variance $F$',
+        equation:
+          'F = \\big[2 + P(C - 1)\\big] - C(P - 1) = C - P + 2',
+        note: 'When pressure is held constant (condensed diagrams), one dial is already spent, yielding $F_{\\text{cond}} = C - P + 1$.',
+      },
+    ],
+    diagramReading:
+      'Use the Phase Rule Calculator on Chapter 01 to test real Olympiad cases: set $N = 1, P = 3$ (water triple point, $F = 0$), or $N = 3, R = 1, P = 3$ ($\text{CaCO}_3$ decomposition, $F = 1$). Then toggle “Fixed P (condensed)” to see why binary eutectics ($C=2, P=3$) are isothermal.',
+  },
+
   chemical_potential_slopes: {
     intuition:
       'For a pure substance, every phase has its own free-energy plane $\\mu(T, P)$ floating in $(T, P, \\mu)$ space. Raising temperature tilts every plane downward because molar entropy is positive ($-S_m < 0$). Gases hold far more disorder than liquids, and liquids slightly more than solids ($S_g \\gg S_\\ell > S_s$), so the gas plane dives steeply and eventually undercuts the liquid, which earlier undercut the solid. Raising pressure pushes every plane upward in proportion to molar volume ($+V_m > 0$): gas shoots up dramatically while compact solids and liquids barely budge.',
@@ -96,31 +123,112 @@ export const LEMMA_DEEP_GUIDES: Record<string, LemmaDeepGuide> = {
       'In Chapter 02, drag the mapped $\\Omega$ slider above zero. The real blue $p_1$ curve arches above the faded Raoult line while hugging the dotted amber Henry tangent at $x_1 \\to 0$. Drag $\\Omega$ negative to flip the deviation downward ($k_{H,1} < p_1^*$).',
   },
 
-  colligative_excess_functions: {
+  gas_solubility_supercritical: {
     intuition:
-      'All four colligative properties share one microscopic cause: dissolving non-volatile solute lowers the solvent’s mole fraction ($x_s < 1$) and adds mixing entropy, dropping the liquid chemical potential line $\\mu_\\ell(T)$ vertically downward by $RT\\ln x_s$. Because pure solid ice and pure vapor are untouched, the lowered liquid line now meets solid further left (freezing-point depression) and meets vapor further right (boiling-point elevation). Across a semipermeable membrane, pressing on the solution with osmotic pressure $\\Pi$ raises $\\mu_\\ell$ back up by $V_s\\Pi$ until equilibrium returns.',
+      'Dissolving gas molecules into water squeezes them into a tight hydrogen-bonded cavity. Pushing harder with gas pressure packs more molecules into the surface layer linearly (Henry’s law). Warming the water supplies thermal energy that helps gas molecules break free back into the vapor phase — which is why warm soda goes flat faster and warm lakes hold less dissolved oxygen. Above the critical point $(T_c, P_c)$, liquid and vapor densities become identical, erasing the meniscus entirely into a single supercritical fluid.',
     derivationSteps: [
       {
-        label: '1. Balance solvent chemical potential across a membrane',
+        label: '1. Equilibrium between gas and dissolved neutral solute',
         equation:
-          '\\mu_s^*(T, P) = \\mu_s^*(T, P + \\Pi) + RT\\ln x_s \\approx \\mu_s^*(T, P) + V_{m,s}\\Pi + RT\\ln x_s',
-        note: 'In dilute solutions, $\\ln x_s = \\ln(1 - x_{\\text{solute}}) \\approx -x_{\\text{solute}}$, giving van ’t Hoff’s law $\\Pi = i c R T$.',
+          '\\mu_g^\\circ + RT\\ln\\!\\left(\\frac{p_g}{P^\\circ}\\right) = \\mu_{\\text{aq}}^\\circ + RT\\ln\\!\\left(\\frac{c_g}{c^\\circ}\\right) \\implies c_g = k_H(T)\\,p_g',
+        note: 'Here $k_H(T) = (c^\\circ/P^\\circ)\\exp(-\\Delta_{\\text{sol}}G^\\circ/RT)$ is the solubility-form Henry constant in $\\text{mol/(kg}\\cdot\\text{bar)}$.',
       },
       {
-        label: '2. Shift boiling and freezing crossings',
+        label: '2. Apply the van ’t Hoff temperature relation',
         equation:
-          '\\Delta T_f = \\frac{RT_m^2}{\\Delta_{\\text{fus}}H_s}\\,x_{\\text{eff}} = i K_f m, \\qquad \\Delta T_b = \\frac{RT_b^2}{\\Delta_{\\text{vap}}H_s}\\,x_{\\text{eff}} = i K_b m',
-        note: 'Electrolytes multiply the effective particle count by $i = 1 + (\\nu - 1)\\alpha$, where $\\nu$ is the number of ions per formula unit.',
+          '\\frac{d\\ln k_H}{d(1/T)} = -\\frac{\\Delta_{\\text{sol}}H^\\circ}{R} > 0 \\quad (\\text{when } \\Delta_{\\text{sol}}H^\\circ < 0)',
+        note: 'Exothermic dissolution causes $\\ln k_H$ to drop as $T$ rises (since $1/T$ decreases).',
       },
       {
-        label: '3. Separate enthalpic and entropic non-ideality',
+        label: '3. Continuity above the critical point $(T_c, P_c)$',
         equation:
-          'S_m^E = -\\left(\\frac{\\partial G_m^E}{\\partial T}\\right)_{P,x}, \\qquad H_m^E = G_m^E + T S_m^E',
-        note: 'Whenever an empirical interaction parameter $\\Omega(T) = a - bT$ depends on $T$, the mixture has non-zero excess entropy $S_m^E = b x_1 x_2$.',
+          '\\lim_{(T,P)\\to(T_c,P_c)} (\\rho_\\ell - \\rho_g) = 0, \\qquad \\Delta_{\\text{vap}}H_m = 0',
+        note: 'By passing above $P_c$ and $T_c$, a fluid goes from liquid-like density to gas-like density continuously with no boiling transition.',
       },
     ],
     diagramReading:
-      'In Chapter 02’s lower plot, watch the amber $G^E$ parabola shift total $\\Delta_{\\text{mix}}G$ above or below the ideal dashed curve. In the right panel, increase molality $m$ or van ’t Hoff factor $i$ to observe how even a tiny $|\\Delta\\mu_s|$ of tens of joules per mole generates bars of osmotic pressure.',
+      'Open the Gas Solubility tab in Chapter 02 and adjust partial pressure and temperature. Notice how CO₂ is over 25× more soluble than O₂ at 25 °C and drops more steeply when warmed because its $|\\Delta_{\\text{sol}}H|$ is larger. In Chapter 01, inspect the shaded SCF region above $(T_c, P_c)$.',
+  },
+
+  colligative_properties_molar_mass: {
+    intuition:
+      'Colligative properties care about particle *count*, not chemical identity. A mole of NaCl tries to deliver two moles of ions ($i \\approx 2$), doubling freezing-point depression and cutting the apparent molar mass in half. Conversely, hydrogen-bonded benzoic acid molecules pair into dimers in benzene ($i \\to 0.5$), making the molecule appear twice as heavy as its monomer formula.',
+    derivationSteps: [
+      {
+        label: '1. Relate freezing-point depression to apparent molar mass',
+        equation:
+          '\\Delta T_f = i K_f \\frac{w_2}{M_2 w_1} \\implies M_{\\text{obs}} = \\frac{K_f w_2}{w_1\\,\\Delta T_f} = \\frac{M_{\\text{true}}}{i}',
+        note: 'Here $w_1$ must be solvent mass in kilograms and $w_2$ solute mass in grams.',
+      },
+      {
+        label: '2. Track particle count for dissociation ($A \\rightleftharpoons \\nu B$)',
+        equation:
+          'n_{\\text{tot}} = (1 - \\alpha) + \\nu\\alpha = 1 + (\\nu - 1)\\alpha \\implies \\alpha = \\frac{i - 1}{\\nu - 1}',
+        note: 'Every dissociating molecule adds $(\\nu - 1)$ extra solute particles, forcing $i > 1$.',
+      },
+      {
+        label: '3. Track particle count for association ($nA \\rightleftharpoons A_n$)',
+        equation:
+          'n_{\\text{tot}} = (1 - \\alpha) + \\frac{\\alpha}{n} = 1 - \\left(1 - \\frac{1}{n}\\right)\\alpha \\implies \\alpha = \\frac{1 - i}{1 - 1/n}',
+        note: 'For dimerization ($n = 2$), $i = 1 - \\alpha/2$ and $\\alpha = 2(1 - i)$.',
+      },
+    ],
+    diagramReading:
+      'Switch to the Colligative Lab tab in Chapter 02 and toggle between Non-Electrolyte, Dissociation ($i > 1$), and Association ($i < 1$). Watch the effective van ’t Hoff factor $i$, apparent molar mass $M_{\\text{obs}}/M_{\\text{true}}$, and all three colligative shifts update together.',
+  },
+
+  colligative_excess_functions: {
+    intuition:
+      'Excess thermodynamic functions isolate how strongly a real mixture deviates from an ideal solution: $G_m^E = \\Delta_{\\text{mix}}G_m - \\Delta_{\\text{mix}}G_m^{\\text{id}}$. In a strictly regular solution ($\\Omega$ independent of $T$), mixing entropy stays ideal ($S_m^E = 0$) and all non-ideality lives inside the enthalpy $H_m^E = G_m^E = \\Omega x_1 x_2$. Once $\\Omega(T)$ depends on temperature — for example due to hydrogen bonding or clustering — excess entropy $S_m^E = -(\\partial G_m^E/\\partial T)_{P,x}$ becomes non-zero and shifts whether miscibility improves on heating or cooling.',
+    derivationSteps: [
+      {
+        label: '1. Define excess molar Gibbs energy from activity coefficients',
+        equation:
+          'G_m^E = RT\\sum_{i=1}^C x_i\\ln\\gamma_i^R = \\Delta_{\\text{mix}}G_m - \\Delta_{\\text{mix}}G_m^{\\text{id}}',
+        note: 'For a symmetric one-parameter model, $G_m^E = \\Omega x_1 x_2$, which vanishes at both pure ends ($x_1 = 0$ and $x_1 = 1$).',
+      },
+      {
+        label: '2. Extract excess entropy and enthalpy via exact derivatives',
+        equation:
+          'S_m^E = -\\left(\\frac{\\partial G_m^E}{\\partial T}\\right)_{P,x}, \\qquad H_m^E = G_m^E + T S_m^E = -T^2\\left[\\frac{\\partial(G_m^E/T)}{\\partial T}\\right]_{P,x}',
+        note: 'The second equality is the Gibbs–Helmholtz relation for excess functions.',
+      },
+      {
+        label: '3. Connect temperature-dependent $\\Omega(T) = a - bT$ to $H_m^E$ and $S_m^E$',
+        equation:
+          'H_m^E = a\\,x_1 x_2, \\qquad S_m^E = b\\,x_1 x_2, \\qquad C_{p,m}^E = -T\\left(\\frac{\\partial^2 G_m^E}{\\partial T^2}\\right)_{P,x}',
+        note: 'When $b = 0$ (regular solution), $S_m^E = 0$ and the mixture has strictly enthalpic non-ideality; $b > 0$ drives lower critical solution temperatures (LCST).',
+      },
+    ],
+    diagramReading:
+      'In Chapter 02’s Activity & Excess G^E tab, watch the amber $G^E$ parabola shift total $\\Delta_{\\text{mix}}G$ above or below the ideal dashed curve. Compare how a positive $\\Omega$ pushes $G^E$ upward (positive deviation) while a negative $\\Omega$ pulls it downward (negative deviation).',
+  },
+
+  nernst_distribution_extraction: {
+    intuition:
+      'When you shake an aqueous solution with a fresh organic layer, solute crosses the interface until the remaining aqueous concentration matches equilibrium. If you pour off the whole organic layer and replace it with a *fresh* portion, the solute faces an empty organic phase again — giving a huge new driving force! That is why splitting 100 mL of ether into four 25 mL washes captures 93.8% of a $K_D = 4$ solute instead of only 80.0% in one wash.',
+    derivationSteps: [
+      {
+        label: '1. Single-stage mass balance with $K_D = c_{\\text{org}}/c_{\\text{aq}}$',
+        equation:
+          'w_0 = c_{\\text{aq}} V_1 + c_{\\text{org}} V_2 = c_{\\text{aq}}(V_1 + K_D V_2) \\implies \\frac{w_1}{w_0} = \\frac{V_1}{V_1 + K_D V_2}',
+        note: 'The fraction remaining depends strictly on the dimensionless extraction factor $E = K_D V_2/V_1$.',
+      },
+      {
+        label: '2. Repeat $n$ times with fresh solvent portions $V_2/n$',
+        equation:
+          'f_n = \\frac{w_n}{w_0} = \\left(\\frac{V_1}{V_1 + K_D\\,V_2/n}\\right)^n',
+        note: 'Because $\\left(1 + E/n\\right)^{-n}$ strictly decreases as $n$ grows, multiple small washes always beat one large wash.',
+      },
+      {
+        label: '3. Account for aqueous acid dissociation or organic dimerization',
+        equation:
+          'D = \\frac{c_{\\text{tot,org}}}{c_{\\text{tot,aq}}} = \\frac{K_D}{1 + 10^{\\text{pH}-\\text{p}K_a}} \\quad (\\text{weak acid HA})',
+        note: 'Lowering pH well below $\\text{p}K_a$ protonates the acid so $D \\to K_D$; raising pH above $\\text{p}K_a$ locks it into water as $\\text{A}^-$.',
+      },
+    ],
+    diagramReading:
+      'Open the Distribution & Extraction tab in Chapter 02. Drag $K_D$, total organic volume $V_2$, and stage count $n$, and watch the extraction bars climb smoothly toward the theoretical dashed limit $1 - e^{-K_D V_2/V_1}$.',
   },
 
   common_tangent_equality: {
@@ -256,6 +364,33 @@ export const LEMMA_DEEP_GUIDES: Record<string, LemmaDeepGuide> = {
     ],
     diagramReading:
       'Switch between Min, Max, and Hetero-Azeotrope tabs and drag the pressure slider. Watch the red azeotrope dot in both the $T$–$x$–$y$ plot (horizontal tangency) and the mini $y$–$x$ projection (crossing the $y = x$ diagonal). Changing $P$ alters $p_1^*/p_2^*$ via Clausius–Clapeyron, sliding $x_{\\text{az}}$ horizontally.',
+  },
+
+  theoretical_plates_mccabe_thiele: {
+    intuition:
+      'A fractional distillation column works like a ladder of mini-evaporations and condensations. On each plate, rising vapor equilibrates with falling liquid so the vapor jumps *up* to the equilibrium $y$–$x$ curve. Moving *across* horizontally to the operating line represents the mass balance carrying that richer vapor up to the next tray. When the column runs at total reflux ($R = \\infty$), the operating line is the $y = x$ diagonal, giving the widest steps and fewest plates possible ($N_{\\min}$).',
+    derivationSteps: [
+      {
+        label: '1. Rectifying-section mass balance (reflux ratio $R = L/D$)',
+        equation:
+          'V y_{n+1} = L x_n + D x_D \\implies y_{n+1} = \\frac{R}{R + 1}x_n + \\frac{x_D}{R + 1}',
+        note: 'At total reflux ($R \\to \\infty$), $R/(R+1) \\to 1$ and $x_D/(R+1) \\to 0$, collapsing to $y = x$.',
+      },
+      {
+        label: '2. Iterate relative volatility at total reflux',
+        equation:
+          '\\frac{y_1}{1 - y_1} = \\alpha\\frac{x_B}{1 - x_B} \\implies \\frac{x_D}{1 - x_D} = \\alpha^{N_{\\min}}\\frac{x_B}{1 - x_B}',
+        note: 'Because each equilibrium step multiplies the volatility odds ratio by $\\alpha$, $N$ stages multiply it by $\\alpha^N$.',
+      },
+      {
+        label: '3. Solve for the Fenske minimum stage count',
+        equation:
+          'N_{\\min} = \\frac{\\ln\\!\\left[\\left(\\dfrac{x_D}{1 - x_D}\\right)\\left(\\dfrac{1 - x_B}{x_B}\\right)\\right]}{\\ln\\alpha}',
+        note: 'Subtract 1 if the question counts column plates alone rather than total equilibrium stages (plates + reboiler).',
+      },
+    ],
+    diagramReading:
+      'In Chapter 04’s McCabe–Thiele Theoretical Plates diagram, drag the Reflux Ratio $R$ slider from Total Reflux down toward $R = 1.5$ and watch the orange operating line tilt upward—forcing extra staircase steps! Switch to Min Azeotrope mode to see the staircase stall at the red azeotrope pinch.',
   },
 
   rayleigh_differential_distillation: {

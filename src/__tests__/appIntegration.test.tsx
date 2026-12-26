@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react';
+import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {describe, expect, it} from 'vitest';
 import App from '../App';
@@ -28,13 +28,14 @@ describe('IChO Phase Atlas integration flows', () => {
       })
     ).toBeInTheDocument();
 
-    // Primary hero CTA launches Chapter 01 (Pure Phases)
+    // Primary hero CTA launches Chapter 01 (Phase Rule & Pure Phases)
     await user.click(screen.getByRole('button', {name: /Start Chapter 01/i}));
     expect(
       screen.getByRole('heading', {
-        name: /Pure-Component Phases and Clapeyron Equilibria/i,
+        name: /Phase Rule, Pure Phases, and Clapeyron Equilibria/i,
       })
     ).toBeInTheDocument();
+    expect(screen.getByText(/Gibbs Phase Rule Explorer/i)).toBeInTheDocument();
   });
 
   it('reveals verification drill answers and toggles manual tangent ruler on Chapter 03', async () => {
@@ -55,40 +56,57 @@ describe('IChO Phase Atlas integration flows', () => {
     expect(screen.getAllByText(/x_α ≈ 0.145/i).length).toBeGreaterThanOrEqual(1);
   });
 
-  it('navigates across all six chapters via sidebar links and switches sub-modes', async () => {
+  it('navigates across all six chapters via sidebar links and switches sub-modes and labs', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // 01 Pure Phases
-    await user.click(screen.getByRole('button', {name: /01\s*Pure Phases/i}));
+    // 01 Phase Rule & Pure
+    await user.click(screen.getByRole('button', {name: /01\s*Phase Rule & Pure/i}));
+    await user.click(screen.getByRole('button', {name: /H₂O Triple Point/i}));
+    const phaseRuleRegion = screen.getByRole('region', {
+      name: /Interactive Gibbs phase rule calculator/i,
+    });
+    expect(within(phaseRuleRegion).getByText(/F = 0/i)).toBeInTheDocument();
     await user.click(screen.getByRole('tab', {name: /Water Anomaly/i}));
     expect(screen.getByText(/-13\d\.\d bar\/K/i)).toBeInTheDocument();
 
-    // 02 Activity & Laws
-    await user.click(screen.getByRole('button', {name: /02\s*Activity & Laws/i}));
+    // 02 Solutions & Laws + new lab sub-tabs
+    await user.click(screen.getByRole('button', {name: /02\s*Solutions & Laws/i}));
     expect(
       screen.getByRole('heading', {
-        name: /Solutions, Activity, and Colligative Properties/i,
+        name: /Solutions, Gas Solubility, Colligative & Distribution Laws/i,
       })
     ).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', {name: 'Gas Solubility'}));
+    expect(screen.getByText(/Gas Solubility Controls/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', {name: 'Colligative Lab'}));
+    expect(
+      screen.getByText(/Molar Mass, Dissociation & Association Simulator/i)
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', {name: 'Distribution & Extraction'}));
+    expect(screen.getByText(/Extraction Controls/i)).toBeInTheDocument();
 
-    // 04 Binary VLE
+    // 04 Binary VLE + McCabe-Thiele plates
     await user.click(screen.getByRole('button', {name: /04\s*Binary VLE/i}));
     expect(
       screen.getByRole('heading', {
         name: /Binary Projections and Non-Ideal Extremes/i,
       })
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Fractional Distillation: McCabe–Thiele Theoretical Plates/i)
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('tab', {name: 'Hetero-Azeotrope'}));
     expect(screen.getByText(/L₁ \+ L₂ immiscible gap/i)).toBeInTheDocument();
 
-    // 05 Solid-Liquid
+    // 05 Solid-Liquid + side-by-side Cooling Curve
     await user.click(screen.getByRole('button', {name: /05\s*Solid–Liquid/i}));
     expect(
       screen.getByRole('heading', {
         name: /Solid–Liquid Topologies and Compounds/i,
       })
     ).toBeInTheDocument();
+    expect(screen.getByText(/Cooling Curve T\(t\)/i)).toBeInTheDocument();
     await user.click(
       screen.getByRole('checkbox', {name: /Overlay Schröder–van Laar/i})
     );
@@ -123,7 +141,7 @@ describe('IChO Phase Atlas integration flows', () => {
     expect(checkbox).toBeChecked();
   });
 
-  it('provides 2 interactive practice questions (28 total) for every single one of the 14 lemmas', async () => {
+  it('provides 2 shuffled interactive questions (38 total) for all 19 lemmas and grades correctly', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', {name: /03\s*Convex Hulls/i}));
@@ -144,11 +162,21 @@ describe('IChO Phase Atlas integration flows', () => {
         expect(b.options.length).toBe(4);
       }
     }
-    expect(totalLemmas).toBe(14);
+    expect(totalLemmas).toBe(19);
 
-    // Answer Q1 on Lemma 1 (Chapter 03: common_tangent_equality -> index 1)
-    const radios = screen.getAllByRole('radio');
-    await user.click(radios[1]);
+    // Find the shuffled radio option whose text matches the true correct option
+    const q1 = LEMMA_QUESTIONS.common_tangent_equality;
+    const correctText = q1.options[q1.correctIndex];
+    const firstFourRadios = screen.getAllByRole('radio').slice(0, 4);
+    const matchingRadio = firstFourRadios.find((r) =>
+      (r.textContent ?? '').includes(correctText.replace(/\$/g, '').slice(0, 12))
+    );
+    // Fallback check by exact rendered math content via accessible label/textContent
+    const targetRadio =
+      matchingRadio ??
+      firstFourRadios.find((r) => r.getAttribute('aria-checked') === 'false' && r.textContent?.includes('equal slopes'));
+    expect(targetRadio).toBeDefined();
+    await user.click(targetRadio!);
     expect(screen.getByText(/● Correct\./i)).toBeInTheDocument();
 
     // Switch to Q2 bonus question
@@ -157,10 +185,10 @@ describe('IChO Phase Atlas integration flows', () => {
     expect(screen.queryByText(/● Correct\./i)).not.toBeInTheDocument();
   });
 
-  it('provides deep guides for all 14 lemmas and toggles intuition & derivation', async () => {
+  it('provides deep guides for all 19 lemmas and toggles intuition & derivation', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', {name: /01\s*Pure Phases/i}));
+    await user.click(screen.getByRole('button', {name: /01\s*Phase Rule & Pure/i}));
 
     const {ICHO_SPEC, SECTION_ORDER} = await import('../data/ichoSpec');
     const {LEMMA_DEEP_GUIDES} = await import('../data/lemmaDeepGuides');
@@ -186,7 +214,7 @@ describe('IChO Phase Atlas integration flows', () => {
     expect(screen.queryByText(/Physical Intuition/i)).not.toBeInTheDocument();
   });
 
-  it('provides 3 solved Olympiad problems per chapter (18 total) and toggles solutions', async () => {
+  it('provides 26 solved Olympiad problems across 6 chapters and toggles solutions', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', {name: /03\s*Convex Hulls/i}));
@@ -194,14 +222,17 @@ describe('IChO Phase Atlas integration flows', () => {
     const {SECTION_ORDER} = await import('../data/ichoSpec');
     const {SOLVED_PROBLEMS} = await import('../data/solvedProblems');
     expect(SECTION_ORDER.length).toBe(6);
+    let totalProblems = 0;
     for (const secId of SECTION_ORDER) {
       const list = SOLVED_PROBLEMS[secId];
-      expect(list.length, `Expected 3 problems for ${secId}`).toBe(3);
+      expect(list.length, `Expected at least 3 problems for ${secId}`).toBeGreaterThanOrEqual(3);
+      totalProblems += list.length;
       for (const prob of list) {
         expect(prob.solutionSteps.length).toBe(prob.parts.length);
         expect(prob.examinerNote.length).toBeGreaterThan(15);
       }
     }
+    expect(totalProblems).toBe(26);
 
     const showBtns = screen.getAllByRole('button', {
       name: /Show worked solution/i,

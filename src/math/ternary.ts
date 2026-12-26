@@ -251,7 +251,7 @@ export const ALKEMADE_NODES: Record<string, AlkemadeNode> = {
   B: {id: 'B', label: 'B', coord: {a: 0, b: 1, c: 0}},
   C: {id: 'C', label: 'C', coord: {a: 0, b: 0, c: 1}},
   BC: {id: 'BC', label: 'BC', coord: {a: 0, b: 0.5, c: 0.5}},
-  T: {id: 'T', label: 'ABC', coord: {a: 0.36, b: 0.32, c: 0.32}},
+  T: {id: 'T', label: 'T', coord: {a: 0.36, b: 0.32, c: 0.32}},
 };
 
 /**
@@ -260,22 +260,22 @@ export const ALKEMADE_NODES: Record<string, AlkemadeNode> = {
 export const ALKEMADE_TRIANGLES: AlkemadeTriangle[] = [
   {
     id: 'A-B-T',
-    label: 'A + B + ABC',
+    label: 'A + B + T',
     nodes: [ALKEMADE_NODES.A, ALKEMADE_NODES.B, ALKEMADE_NODES.T],
   },
   {
     id: 'A-T-C',
-    label: 'A + ABC + C',
+    label: 'A + T + C',
     nodes: [ALKEMADE_NODES.A, ALKEMADE_NODES.T, ALKEMADE_NODES.C],
   },
   {
     id: 'B-BC-T',
-    label: 'B + BC + ABC',
+    label: 'B + BC + T',
     nodes: [ALKEMADE_NODES.B, ALKEMADE_NODES.BC, ALKEMADE_NODES.T],
   },
   {
     id: 'BC-C-T',
-    label: 'BC + C + ABC',
+    label: 'BC + C + T',
     nodes: [ALKEMADE_NODES.BC, ALKEMADE_NODES.C, ALKEMADE_NODES.T],
   },
 ];

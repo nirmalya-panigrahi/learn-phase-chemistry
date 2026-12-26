@@ -304,4 +304,132 @@ describe('solutionsActivity Raoult, Henry & colligative engine', () => {
     expect(res.deltaTbK).toBeCloseTo(0.06656, 3);
     expect(res.osmoticBar).toBeCloseTo(3.2226, 2);
   });
+
+  it('handles van t Hoff dissociation, association, and apparent molar mass', () => {
+    expect(vantHoffDissociation(2, 0.8)).toBeCloseTo(1.8, 6);
+    expect(vantHoffDissociation(3, 1.0)).toBeCloseTo(3.0, 6);
+    expect(vantHoffAssociation(2, 0.901)).toBeCloseTo(0.5495, 4);
+    expect(apparentMolarMassFromTf(5.12, 2.44, 100, 0.562)).toBeCloseTo(222.29, 1);
+    // Colligative shifts allow i < 1 for association
+    const assoc = computeColligativeShifts(0.2, 0.5, 298.15);
+    expect(assoc.deltaTfK).toBeCloseTo(0.186, 3);
+  });
+});
+
+import {shuffleOptionIndices} from '../components/LemmaQuiz';
+import {computeCoolingCurve} from '../math/coolingCurve';
+import {
+  computeFenskeMinPlates,
+  computeMcCabeThiele,
+} from '../math/distillationPlates';
+import {
+  acidDistributionRatio,
+  computeExtractionSummary,
+  dimerizingDistributionRatio,
+  fractionRemainingAfterN,
+} from '../math/extraction';
+import {
+  GAS_HENRY_DATA,
+  gasSolubilityMolality,
+  generateGasSolubilityCurve,
+  henryConstantAtT,
+} from '../math/gasSolubility';
+import {computePhaseRule} from '../math/phaseRule';
+import {
+  apparentMolarMassFromTf,
+  vantHoffAssociation,
+  vantHoffDissociation,
+} from '../math/solutionsActivity';
+
+describe('Stage 2 math engines (Blue Pill & Red Pill)', () => {
+  it('computes Gibbs phase rule components and variance accurately', () => {
+    // Water triple point: N=1, P=3 => F=0
+    const tp = computePhaseRule({species: 1, phases: 3, reactions: 0, constraints: 0, fixedVariables: 0});
+    expect(tp.components).toBe(1);
+    expect(tp.degreesOfFreedom).toBe(0);
+    expect(tp.regime).toBe('invariant');
+
+    // CaCO3 decomposition: N=3, R=1, P=3 => C=2, F=1
+    const caco3 = computePhaseRule({species: 3, phases: 3, reactions: 1, constraints: 0, fixedVariables: 0});
+    expect(caco3.components).toBe(2);
+    expect(caco3.degreesOfFreedom).toBe(1);
+
+    // Red Pill: impossible negative variance when P is too large
+    const imp = computePhaseRule({species: 1, phases: 4, reactions: 0, constraints: 0, fixedVariables: 0});
+    expect(imp.degreesOfFreedom).toBe(-1);
+    expect(imp.regime).toBe('impossible');
+  });
+
+  it('models exothermic gas solubility decreasing with T and rising linearly with P', () => {
+    const kCold = henryConstantAtT(GAS_HENRY_DATA.O2, 278.15);
+    const kWarm = henryConstantAtT(GAS_HENRY_DATA.O2, 318.15);
+    expect(kCold).toBeGreaterThan(kWarm);
+
+    const s1 = gasSolubilityMolality('O2', 298.15, 0.21);
+    const s2 = gasSolubilityMolality('O2', 298.15, 0.42);
+    expect(s1 * 1000).toBeCloseTo(0.273, 3);
+    expect(s2 / s1).toBeCloseTo(2.0, 6);
+
+    const curve = generateGasSolubilityCurve('CO2', 1.0, 20);
+    expect(curve.length).toBe(21);
+    expect(curve[0].molality).toBeGreaterThan(curve[curve.length - 1].molality);
+  });
+
+  it('evaluates Nernst repeated extraction proving n small washes beat 1 large wash', () => {
+    expect(fractionRemainingAfterN(4, 100, 100, 1)).toBeCloseTo(0.2, 6);
+    expect(fractionRemainingAfterN(4, 100, 100, 2)).toBeCloseTo(1 / 9, 6);
+    expect(fractionRemainingAfterN(4, 100, 100, 4)).toBeCloseTo(0.0625, 6);
+
+    const sum = computeExtractionSummary(10, 4, 100, 100, 6, 4);
+    expect(sum.selectedExtracted).toBeCloseTo(0.9375, 4);
+    expect(sum.infiniteStageLimitExtracted).toBeCloseTo(1 - Math.exp(-4), 4);
+
+    // Weak acid pH effect and dimerization: 2 * (1 + 2 * 5 * 2 * 0.5) = 22
+    expect(acidDistributionRatio(10, 4, 4)).toBeCloseTo(5.0, 6);
+    expect(dimerizingDistributionRatio(2, 5, 0.5)).toBeCloseTo(22, 6);
+
+    // Red Pill: zero or negative volume yields 100% remaining
+    expect(fractionRemainingAfterN(4, 100, 0, 3)).toBe(1);
+    expect(fractionRemainingAfterN(-2, 100, 100, 2)).toBe(1);
+  });
+
+  it('computes Fenske N_min and McCabe-Thiele theoretical stages and detects azeotrope pinch', () => {
+    const nMin = computeFenskeMinPlates(0.2, 0.9, 2.5);
+    expect(nMin).toBeCloseTo(3.911, 2);
+
+    // Red Pill: alpha <= 1 returns Infinity
+    expect(computeFenskeMinPlates(0.2, 0.9, 1.0)).toBe(Infinity);
+
+    const idealY = (x: number) => (2.5 * x) / (1 + 1.5 * x);
+    const total = computeMcCabeThiele(0.2, 0.9, idealY, Infinity, 14);
+    expect(total.reachedTarget).toBe(true);
+    expect(total.wholeStages).toBe(4);
+
+    // Pinch at diagonal y <= x (azeotrope)
+    const pinch = computeMcCabeThiele(0.2, 0.9, (x) => Math.min(x, 0.5), Infinity, 14);
+    expect(pinch.reachedTarget).toBe(false);
+    expect(pinch.pinchReason).toBe('azeotrope');
+  });
+
+  it('builds cooling curves with monotonic time and invariant arrest plateau', () => {
+    const map = buildSolidLiquidMap('eutectic', 24);
+    const curve = computeCoolingCurve(map.rows, 0.5, 520, 1120, 690, 0.08, 0.45, 0.92, 40);
+    expect(curve.arrestDurationSec).toBeGreaterThan(20);
+    for (let i = 1; i < curve.points.length; i++) {
+      expect(curve.points[i].timeSec).toBeGreaterThanOrEqual(curve.points[i - 1].timeSec);
+    }
+    expect(curve.points.some((p) => p.stage === 'arrest')).toBe(true);
+  });
+
+  it('shuffles quiz option indices as a valid permutation', () => {
+    let seed = 0.37;
+    const rng = () => {
+      seed = (seed * 9301 + 49297) % 233280;
+      return seed / 233280;
+    };
+    const perm = shuffleOptionIndices(4, rng);
+    expect(perm.length).toBe(4);
+    expect([...perm].sort((a, b) => a - b)).toEqual([0, 1, 2, 3]);
+    expect(shuffleOptionIndices(0)).toEqual([]);
+  });
 });

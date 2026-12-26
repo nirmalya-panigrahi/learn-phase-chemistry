@@ -1,6 +1,7 @@
 import {ArrowRight} from 'lucide-react';
 import {MathFormula} from '../components/MathFormula';
 import {ICHO_SPEC, SECTION_ORDER, type ChapterId} from '../data/ichoSpec';
+import {SOLVED_PROBLEMS} from '../data/solvedProblems';
 
 interface OverviewPageProps {
   onSelectSection: (section: ChapterId) => void;
@@ -132,13 +133,13 @@ function ChapterPreviewSvg({id}: {id: ChapterId}) {
 
 const CHAPTER_SUMMARIES: Record<ChapterId, {desc: string; eq: string; tag: string}> = {
   pure_phase_boundaries: {
-    tag: 'Step 1 · Single component',
-    desc: 'See how μ(T, P) planes slope by −S_m and +V_m to create melting, boiling, and sublimation boundaries via Clapeyron and Clausius–Clapeyron.',
-    eq: '\\frac{dP}{dT} = \\frac{\\Delta H_m}{T\\,\\Delta V_m}',
+    tag: 'Step 1 · Variance & pure phases',
+    desc: 'Start with the Gibbs phase rule F = C − P + 2, then see how μ(T, P) planes create melting, boiling, sublimation, and supercritical boundaries.',
+    eq: 'F = C - P + 2',
   },
   solutions_activity: {
-    tag: 'Step 2 · Introducing composition',
-    desc: 'Connect pure chemical potentials to real mixtures using activity γᵢxᵢ, Raoult vs. Henry standard states, colligative shifts, and excess functions.',
+    tag: 'Step 2 · Solutions & laws',
+    desc: 'Connect Raoult vs. Henry states, gas solubility (T, P), colligative molar mass (association/dissociation), excess G^E, and Nernst repeated extraction.',
     eq: '\\mu_i = \\mu_i^\\circ + RT\\ln(\\gamma_i x_i)',
   },
   gibbs_convex_hulls: {
@@ -147,13 +148,13 @@ const CHAPTER_SUMMARIES: Record<ChapterId, {desc: string; eq: string; tag: strin
     eq: '\\mu_i^\\alpha = \\mu_i^\\beta',
   },
   binary_projections: {
-    tag: 'Step 4 · Vapor–liquid projections',
-    desc: 'Project free-energy crossings into T–x–y diagrams, azeotropes, hetero-azeotropes, lever-rule balances, and Rayleigh differential distillation.',
+    tag: 'Step 4 · Vapor–liquid & distillation',
+    desc: 'Project free-energy crossings into T–x–y diagrams, azeotropes, lever balances, Rayleigh distillation, and McCabe–Thiele theoretical plates.',
     eq: '\\alpha_{12} = \\frac{\\gamma_1 p_1^*}{\\gamma_2 p_2^*} = 1',
   },
   solid_liquid_topologies: {
-    tag: 'Step 5 · Condensed phase maps',
-    desc: 'Build eutectics, congruent peaks, and peritectic shoulders from competing Gibbs hulls, Schröder–van Laar liquidus curves, and Tammann triangles.',
+    tag: 'Step 5 · Condensed maps & cooling curves',
+    desc: 'Build eutectics, congruent peaks, and peritectic shoulders with live cooling curves T(t), Schröder–van Laar liquidus curves, and Tammann triangles.',
     eq: '\\ln x_i = -\\frac{\\Delta_{\\text{fus}} H_i}{R}\\!\\left(\\frac{1}{T} - \\frac{1}{T_{m,i}}\\right)',
   },
   ternary_triangles: {
@@ -412,9 +413,9 @@ export function OverviewPage({onSelectSection}: OverviewPageProps) {
             Study Progression (Chapters 01–06)
           </h2>
           <p className="text-sm text-[#475569]">
-            Ordered from single-component differentials to three-component
-            simplices. Every chapter pairs live coupled diagrams with derivations,
-            2 quick-check questions per lemma, and 3 solved Olympiad problems.
+            Ordered from the phase rule and single-component differentials to
+            three-component simplices. Every chapter pairs live coupled diagrams
+            with derivations, quick-check quizzes, and worked Olympiad problems.
           </p>
         </div>
 
@@ -423,6 +424,7 @@ export function OverviewPage({onSelectSection}: OverviewPageProps) {
             const spec = ICHO_SPEC[id];
             const summary = CHAPTER_SUMMARIES[id];
             const lemmaCount = spec.lemmas.length;
+            const solvedCount = SOLVED_PROBLEMS[id].length;
             return (
               <button
                 key={id}
@@ -438,7 +440,7 @@ export function OverviewPage({onSelectSection}: OverviewPageProps) {
                       Chapter {spec.chapter}
                     </span>
                     <span>
-                      {lemmaCount} {lemmaCount === 1 ? 'lemma' : 'lemmas'} · 3 solved
+                      {lemmaCount} {lemmaCount === 1 ? 'lemma' : 'lemmas'} · {solvedCount} solved
                     </span>
                   </div>
                   <div className="text-[11px] text-[#64748B]">{summary.tag}</div>

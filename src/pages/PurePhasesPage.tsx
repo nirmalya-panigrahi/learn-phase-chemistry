@@ -2,6 +2,7 @@ import {useMemo, useRef, useState, type PointerEvent} from 'react';
 import {DiagramFrame} from '../components/DiagramFrame';
 import {LemmaSection} from '../components/LemmaSection';
 import {MathFormula} from '../components/MathFormula';
+import {PhaseRuleLab} from '../components/PhaseRuleLab';
 import {SliderControl} from '../components/SliderControl';
 import {SolvedProblemsSection} from '../components/SolvedProblemsSection';
 import {ICHO_SPEC} from '../data/ichoSpec';
@@ -164,6 +165,8 @@ export function PurePhasesPage({
         </p>
       </header>
 
+      <PhaseRuleLab />
+
       <div
         role="tablist"
         aria-label="Substance melting slope regime"
@@ -201,6 +204,7 @@ export function PurePhasesPage({
               {label: 'Vaporization (C–C)', color: '#1D4ED8', pattern: 'solid'},
               {label: 'Sublimation', color: '#0F766E', pattern: 'solid'},
               {label: 'Triple / Critical', color: '#B45309', pattern: 'dot'},
+              {label: 'SCF (T > T_c, P > P_c)', color: '#7C3AED', pattern: 'dashed'},
             ]}
           >
             <svg
@@ -243,6 +247,44 @@ export function PurePhasesPage({
               <line x1={PT_PAD.left} y1={PT_PAD.top} x2={PT_PAD.left} y2={PT_H - PT_PAD.bottom} stroke="#94A3B8" strokeWidth="1.2" />
               <line x1={PT_PAD.left} y1={PT_H - PT_PAD.bottom} x2={PT_W - PT_PAD.right} y2={PT_H - PT_PAD.bottom} stroke="#94A3B8" strokeWidth="1.2" />
 
+              {/* Supercritical fluid region above (Tc, Pc) */}
+              <rect
+                x={px(params.tCritK)}
+                y={PT_PAD.top}
+                width={Math.max(0, PT_W - PT_PAD.right - px(params.tCritK))}
+                height={Math.max(0, py(params.pCritBar) - PT_PAD.top)}
+                fill="#7C3AED"
+                fillOpacity="0.09"
+              />
+              <line
+                x1={px(params.tCritK)}
+                y1={py(params.pCritBar)}
+                x2={PT_W - PT_PAD.right}
+                y2={py(params.pCritBar)}
+                stroke="#7C3AED"
+                strokeWidth="1.1"
+                strokeDasharray="3 3"
+              />
+              <line
+                x1={px(params.tCritK)}
+                y1={py(params.pCritBar)}
+                x2={px(params.tCritK)}
+                y2={PT_PAD.top}
+                stroke="#7C3AED"
+                strokeWidth="1.1"
+                strokeDasharray="3 3"
+              />
+              {params.tCritK < 610 && (
+                <text
+                  x={(px(params.tCritK) + PT_W - PT_PAD.right) / 2}
+                  y={(PT_PAD.top + py(params.pCritBar)) / 2 + 4}
+                  textAnchor="middle"
+                  className="fill-[#6D28D9] text-[10px] font-semibold"
+                >
+                  SCF
+                </text>
+              )}
+
               <path d={subPath} fill="none" stroke="#0F766E" strokeWidth="2.4" />
               <path d={meltPath} fill="none" stroke="#475569" strokeWidth="2.4" />
               <path d={vapPath} fill="none" stroke="#1D4ED8" strokeWidth="2.4" />
@@ -265,7 +307,7 @@ export function PurePhasesPage({
               </text>
               <circle cx={px(params.tCritK)} cy={py(params.pCritBar)} r="5" fill="#B91C1C" stroke="#FFFFFF" strokeWidth="1.8" />
               <text x={px(params.tCritK) - 6} y={py(params.pCritBar) - 9} textAnchor="end" className="fill-[#B91C1C] font-mono text-[10px]">
-                CP ({params.tCritK.toFixed(0)} K)
+                CP ({params.tCritK.toFixed(0)} K, {params.pCritBar.toFixed(0)} bar)
               </text>
 
               {/* Phase region labels */}
@@ -438,9 +480,14 @@ export function PurePhasesPage({
               {params.dVfusCm3.toFixed(2)} cm³/mol
             </div>
             <p className="pt-1 text-[#64748B]">
-              Notice the P-T melting line tilt is exaggerated for visibility; quantitatively,{' '}
+              Notice the P–T melting line tilt is exaggerated for visibility; quantitatively,{' '}
               <MathFormula latex="\Delta T_m" /> is ~1000× less pressure-sensitive than{' '}
               <MathFormula latex="\Delta T_b" />.
+            </p>
+            <p className="pt-1 text-[#6D28D9]">
+              {safeTempK >= params.tCritK
+                ? `Above T_c (${params.tCritK.toFixed(0)} K): gas cannot be liquefied by compression alone; exceeding P_c (${params.pCritBar.toFixed(1)} bar) forms a supercritical fluid.`
+                : `Supercritical fluid (SCF) forms above T_c = ${params.tCritK.toFixed(0)} K and P_c = ${params.pCritBar.toFixed(1)} bar, where liquid and gas become indistinguishable.`}
             </p>
           </div>
         </aside>

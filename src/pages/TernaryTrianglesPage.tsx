@@ -331,7 +331,7 @@ export function TernaryTrianglesPage({
                   })}
                   {[
                     {c: {a: 0, b: 0.5, c: 0.5}, label: 'BC', dy: 20},
-                    {c: {a: 0.36, b: 0.32, c: 0.32}, label: 'ABC', dy: -12},
+                    {c: {a: 0.36, b: 0.32, c: 0.32}, label: 'T', dy: -12},
                   ].map((node) => {
                     const np = coordToSvg(node.c);
                     return (

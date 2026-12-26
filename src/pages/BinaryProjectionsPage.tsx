@@ -2,6 +2,7 @@ import {useMemo, useRef, useState, type PointerEvent} from 'react';
 import {DiagramFrame} from '../components/DiagramFrame';
 import {LemmaSection} from '../components/LemmaSection';
 import {MathFormula} from '../components/MathFormula';
+import {McCabeThielePanel} from '../components/McCabeThielePanel';
 import {SliderControl} from '../components/SliderControl';
 import {SolvedProblemsSection} from '../components/SolvedProblemsSection';
 import {ICHO_SPEC} from '../data/ichoSpec';
@@ -781,6 +782,8 @@ export function BinaryProjectionsPage({
           </DiagramFrame>
         </aside>
       </div>
+
+      <McCabeThielePanel diagram={diagram} />
 
       <LemmaSection lemmas={spec.lemmas} />
       <SolvedProblemsSection problems={SOLVED_PROBLEMS[spec.id]} />

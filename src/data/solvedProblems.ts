@@ -26,6 +26,41 @@ export interface SolvedProblem {
 export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
   pure_phase_boundaries: [
     {
+      id: 'p01_phase_rule',
+      code: 'Problem 1.0',
+      title: 'Counting Components, Phases & Degrees of Freedom',
+      level: 'Preparatory',
+      context:
+        'Apply the Gibbs phase rule $F = C - P + 2$ (with $C = N - R - S$) to three classic equilibrium systems in closed vessels.',
+      parts: [
+        'Pure water at its triple point (ice + liquid water + water vapor).',
+        'Thermal decomposition of solid $\\text{CaCO}_3$ started from pure $\\text{CaCO}_3$: $\\text{CaCO}_3\\text{(s)} \\rightleftharpoons \\text{CaO(s)} + \\text{CO}_2\\text{(g)}$.',
+        'Thermal decomposition of solid $\\text{NH}_4\\text{Cl}$ into an evacuated bulb: $\\text{NH}_4\\text{Cl(s)} \\rightleftharpoons \\text{NH}_3\\text{(g)} + \\text{HCl(g)}$.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation: 'One chemical species, no reactions, three coexisting phases.',
+          equation: 'C = 1,\\quad P = 3 \\implies F = 1 - 3 + 2 = 0',
+          answer: 'Invariant: both T = 273.16 K and P = 6.12 mbar are fixed uniquely',
+        },
+        {
+          part: '(b)',
+          explanation: 'Three species ($N = 3$), one reaction ($R = 1$), no extra intensive constraint ($S = 0$); two distinct solids plus one gas phase ($P = 3$).',
+          equation: 'C = 3 - 1 = 2,\\quad P = 3 \\implies F = 2 - 3 + 2 = 1',
+          answer: 'Univariant: fixing T uniquely determines the equilibrium CO₂ pressure',
+        },
+        {
+          part: '(c)',
+          explanation: 'Starting from pure $\\text{NH}_4\\text{Cl}$ in vacuum enforces equal gas mole fractions $p_{\\text{NH}_3} = p_{\\text{HCl}}$, adding $S = 1$.',
+          equation: 'C = 3 - 1 - 1 = 1,\\quad P = 2 \\implies F = 1 - 2 + 2 = 1',
+          answer: 'Univariant: acts like a one-component sublimation curve',
+        },
+      ],
+      examinerNote:
+        'Always check whether a solid decomposes into *one* gas (like $\\text{CO}_2$) or *two* gases in an evacuated container (like $\\text{NH}_3 + \\text{HCl}$): the extra stoichiometric equality $p_1 = p_2$ adds $S = 1$.',
+    },
+    {
       id: 'p01_ice_clapeyron',
       code: 'Problem 1.1',
       title: 'High-Pressure Melting Depression of Ice via Clapeyron',
@@ -148,9 +183,79 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
       examinerNote:
         'This exact calculation justifies why solid–liquid lines look nearly vertical on $P$–$T$ diagrams and why condensed-phase thermodynamics treats $\\mu_s, \\mu_\\ell$ as nearly pressure-independent below $\\sim 100\\text{ bar}$.',
     },
+    {
+      id: 'p01_supercritical_co2',
+      code: 'Problem 1.4',
+      title: 'Bypassing Boiling via the Supercritical Fluid Region',
+      level: 'National Final',
+      context:
+        'Carbon dioxide has a triple point at $(216.6\\text{ K},\\; 5.18\\text{ bar})$ and a critical point at $(304.1\\text{ K},\\; 73.8\\text{ bar})$. Consider a sample initially stored as liquid $\\text{CO}_2$ at $(290\\text{ K},\\; 65\\text{ bar})$.',
+      parts: [
+        'Describe the phase transitions observed if you keep $P = 65\\text{ bar}$ constant and warm the sample to $320\\text{ K}$.',
+        'Design a continuous 3-step path from $(290\\text{ K},\\; 65\\text{ bar})$ to gas at $(320\\text{ K},\\; 65\\text{ bar})$ that never crosses a boiling meniscus.',
+        'Explain why $\\text{CO}_2$ cannot exist as a liquid at room temperature ($298\\text{ K}$) and atmospheric pressure ($1.0\\text{ bar}$).',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation: 'Because $P = 65\\text{ bar}$ sits strictly between $P_{\\text{tp}}$ and $P_c$, the horizontal warming path crosses the liquid–vapor coexistence line.',
+          equation: 'P_{\\text{tp}} (5.18) < 65\\text{ bar} < P_c (73.8)',
+          answer: 'Sharp boiling transition occurs with a visible meniscus and latent heat Δ_vap H > 0',
+        },
+        {
+          part: '(b)',
+          explanation: 'Route clockwise above $(T_c, P_c)$ through the homogeneous supercritical fluid (SCF) domain.',
+          equation: '(290, 65) \\xrightarrow{\\text{compress}} (290, 85) \\xrightarrow{\\text{heat}} (320, 85) \\xrightarrow{\\text{depressurize}} (320, 65)',
+          answer: 'Liquid converts smoothly to gas with zero meniscus and zero phase boundary crossing',
+        },
+        {
+          part: '(c)',
+          explanation: 'Compare $1.0\\text{ bar}$ against the triple-point pressure $P_{\\text{tp}} = 5.18\\text{ bar}$.',
+          equation: '1.0\\text{ bar} < P_{\\text{tp}} = 5.18\\text{ bar}',
+          answer: 'Liquid CO₂ is thermodynamically unstable below 5.18 bar; dry ice sublimes directly',
+        },
+      ],
+      examinerNote:
+        'Supercritical drying uses this exact clockwise detour around $(T_c, P_c)$ to evacuate liquid from delicate aerogels without capillary surface-tension collapse!',
+    },
   ],
 
   solutions_activity: [
+    {
+      id: 'p02_benzoic_dimerization',
+      code: 'Problem 2.0',
+      title: 'Molar Mass & Dimerization from Freezing-Point Depression',
+      level: 'Preparatory',
+      context:
+        'Dissolving $2.44\\text{ g}$ of benzoic acid ($M_{\\text{true}} = 122.12\\text{ g/mol}$) in $100.0\\text{ g}$ of pure benzene ($K_f = 5.12\\text{ K kg mol}^{-1}$) lowers the freezing point by $\\Delta T_f = 0.562\\text{ K}$.',
+      parts: [
+        'Calculate the apparent molar mass $M_{\\text{obs}}$ assuming no association or dissociation ($i = 1$).',
+        'Determine the experimental van ’t Hoff factor $i$.',
+        'Compute the degree of dimerization $\\alpha$ for $2\\text{C}_6\\text{H}_5\\text{COOH} \\rightleftharpoons (\\text{C}_6\\text{H}_5\\text{COOH})_2$.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation: 'Rearrange $\\Delta T_f = K_f (w_2 / M_{\\text{obs}}) / w_1$ with $w_1 = 0.1000\\text{ kg}$.',
+          equation: 'M_{\\text{obs}} = \\frac{5.12 \\times 2.44}{0.1000 \\times 0.562} = 222.3\\,\\text{g/mol}',
+          answer: 'M_obs = 222.3 g/mol (nearly double the monomer mass)',
+        },
+        {
+          part: '(b)',
+          explanation: 'Take the ratio of true monomer molar mass to apparent molar mass.',
+          equation: 'i = \\frac{M_{\\text{true}}}{M_{\\text{obs}}} = \\frac{122.12}{222.3} = 0.549',
+          answer: 'i = 0.549 (< 1 confirms association)',
+        },
+        {
+          part: '(c)',
+          explanation: 'For dimerization ($n = 2$), solve $i = 1 - \\alpha/2$.',
+          equation: '\\alpha = 2(1 - i) = 2(1 - 0.549) = 0.901',
+          answer: 'α = 0.901 (about 90.1% of benzoic acid molecules are dimerized)',
+        },
+      ],
+      examinerNote:
+        'Check your sign mentally: association *reduces* particle count, which *reduces* $\\Delta T_f$, which *inflates* the measured molar mass ($222.3 > 122.12$).',
+    },
     {
       id: 'p02_standard_states',
       code: 'Problem 2.1',
@@ -273,6 +378,76 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
       ],
       examinerNote:
         'A “pseudo-ideal” point where $\\gamma_i = 1$ does NOT imply zero heat of mixing unless $G_m^E = 0$ holds across an entire temperature interval.',
+    },
+    {
+      id: 'p02_nernst_extraction',
+      code: 'Problem 2.4',
+      title: 'Single vs. Repeated Solvent Extraction via Nernst Law',
+      level: 'Preparatory',
+      context:
+        'An organic solute ($w_0 = 1.00\\text{ g}$) is dissolved in $V_1 = 100.0\\text{ mL}$ of water. Its partition coefficient into diethyl ether is $K_D = c_{\\text{ether}}/c_{\\text{water}} = 4.00$. You have a total budget of $V_2 = 100.0\\text{ mL}$ of fresh ether.',
+      parts: [
+        'Calculate the mass remaining in water and percentage extracted using one single $100.0\\text{ mL}$ ether wash.',
+        'Repeat for two sequential $50.0\\text{ mL}$ washes and four sequential $25.0\\text{ mL}$ washes.',
+        'Compute the theoretical maximum percentage extractable as $n \\to \\infty$ with the same $100.0\\text{ mL}$ total ether.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation: 'Plug $n = 1$ into the Nernst repeated-extraction relation.',
+          equation: 'f_1 = \\frac{100}{100 + 4.00(100)} = 0.2000',
+          answer: '0.200 g left in water (80.0% extracted)',
+        },
+        {
+          part: '(b)',
+          explanation: 'Divide total ether volume $100.0\\text{ mL}$ equally across $n$ stages.',
+          equation: 'f_2 = \\left(\\frac{100}{100 + 4.00(50)}\\right)^2 = \\frac{1}{9} = 0.1111, \\qquad f_4 = \\left(\\frac{100}{100 + 4.00(25)}\\right)^4 = \\frac{1}{16} = 0.0625',
+          answer: '2 × 50 mL: 88.9% extracted (0.111 g left);  4 × 25 mL: 93.8% extracted (0.063 g left)',
+        },
+        {
+          part: '(c)',
+          explanation: 'Evaluate the exponential limit $\\lim_{n\\to\\infty}(1 + E/n)^{-n} = e^{-E}$ with $E = K_D V_2/V_1 = 4.00$.',
+          equation: '1 - e^{-4.00} = 1 - 0.0183 = 0.9817',
+          answer: 'Maximum possible recovery: 98.2% (cannot reach 100% with finite solvent)',
+        },
+      ],
+      examinerNote:
+        'Going from 1 wash to 2 washes recovers an extra $8.9\\%$; going from 2 to 4 recovers only an extra $4.9\\%$. That diminishing return explains why chemistry labs typically perform 3 extractions.',
+    },
+    {
+      id: 'p02_gas_solubility_o2',
+      code: 'Problem 2.5',
+      title: 'Temperature & Pressure Effects on Aqueous Oxygen Solubility',
+      level: 'National Final',
+      context:
+        'From the NIST Chemistry WebBook compilation (Sander), oxygen in water has Henry’s constant $k_H^\\circ = 1.30\\times 10^{-3}\\text{ mol kg}^{-1}\\text{ bar}^{-1}$ at $298.15\\text{ K}$ ($25\\,^\\circ\\text{C}$) and temperature parameter $d(\\ln k_H)/d(1/T) = 1500\\text{ K}$.',
+      parts: [
+        'Calculate the dissolved $\\text{O}_2$ molality and mass concentration (in $\\text{mg/kg}$) under air ($p_{\\text{O}_2} = 0.21\\text{ bar}$) at $25\\,^\\circ\\text{C}$.',
+        'Determine the equilibrium $\\text{O}_2$ concentration at $5\\,^\\circ\\text{C}$ ($278.15\\text{ K}$) and at $45\\,^\\circ\\text{C}$ ($318.15\\text{ K}$).',
+        'Calculate the molar enthalpy of dissolution $\\Delta_{\\text{sol}}H^\\circ$ for $\\text{O}_2$ in water.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation: 'Multiply $k_H^\\circ$ by $p_{\\text{O}_2} = 0.21\\text{ bar}$, then multiply by $M(\\text{O}_2) = 32.00\\text{ g/mol}$.',
+          equation: 'm = 1.30\\times 10^{-3} \\times 0.21 = 2.73\\times 10^{-4}\\,\\text{mol/kg}',
+          answer: '0.273 mmol/kg  (8.74 mg O₂ per kg water)',
+        },
+        {
+          part: '(b)',
+          explanation: 'Apply $k_H(T) = k_H^\\circ \\exp[1500(1/T - 1/298.15)]$ at both temperatures.',
+          equation: 'k_H(278.15) = 1.867\\times 10^{-3}, \\qquad k_H(318.15) = 0.948\\times 10^{-3}\\,\\text{mol kg}^{-1}\\text{ bar}^{-1}',
+          answer: '5 °C: 0.392 mmol/kg (12.54 mg/kg);  45 °C: 0.199 mmol/kg (6.37 mg/kg)',
+        },
+        {
+          part: '(c)',
+          explanation: 'Match $d(\\ln k_H)/d(1/T) = -\\Delta_{\\text{sol}}H^\\circ/R$.',
+          equation: '\\Delta_{\\text{sol}}H^\\circ = -R \\times 1500 = -8.3145 \\times 1500 = -12.47\\,\\text{kJ/mol}',
+          answer: 'Δ_sol H° = −12.5 kJ/mol (exothermic)',
+        },
+      ],
+      examinerNote:
+        'A $40\\,^\\circ\\text{C}$ warming nearly *halves* dissolved oxygen ($12.5 \\to 6.4\\text{ mg/kg}$), illustrating why thermal pollution stresses aquatic life even when atmospheric $p_{\\text{O}_2}$ is unchanged.',
     },
   ],
 
@@ -404,6 +579,41 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
 
   binary_projections: [
     {
+      id: 'p2_fenske_plates',
+      code: 'Problem 4.0',
+      title: 'Counting Minimum Theoretical Plates via the Fenske Equation',
+      level: 'Preparatory',
+      context:
+        'An ideal binary mixture of constant relative volatility $\\alpha_{12} = 2.50$ is fractionated at total reflux ($R = \\infty$) to produce bottoms $x_B = 0.20$ and overhead distillate $x_D = 0.90$.',
+      parts: [
+        'Use the Fenske equation to compute the minimum number of theoretical stages $N_{\\min}$ (including the reboiler).',
+        'Verify the stage count numerically by stepping $y = \\alpha x/[1 + (\\alpha - 1)x]$ from $x_B = 0.20$ upward.',
+        'State how many ideal *column plates* are needed above the reboiler.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation: 'Substitute $x_B = 0.20$, $x_D = 0.90$, and $\\alpha = 2.50$ into Fenske.',
+          equation: 'N_{\\min} = \\frac{\\ln\\!\\left[\\dfrac{0.90}{0.10}\\times\\dfrac{0.80}{0.20}\\right]}{\\ln(2.50)} = \\frac{\\ln 36}{0.9163} = 3.91',
+          answer: 'N_min = 3.91 ⇒ 4 whole theoretical stages (including reboiler)',
+        },
+        {
+          part: '(b)',
+          explanation: 'At total reflux, each vapor output equals the next plate’s liquid composition ($x_{n+1} = y_n$).',
+          equation: '0.200 \\xrightarrow{1} 0.385 \\xrightarrow{2} 0.610 \\xrightarrow{3} 0.796 \\xrightarrow{4} 0.907',
+          answer: 'Stage 4 reaches 0.907 ≥ 0.900 — confirming exactly 4 whole stages',
+        },
+        {
+          part: '(c)',
+          explanation: 'Subtract the reboiler stage from total theoretical stages.',
+          equation: 'N_{\\text{plates}} = 4 - 1 = 3',
+          answer: '3 ideal plates inside the column plus 1 equilibrium reboiler',
+        },
+      ],
+      examinerNote:
+        'Stepping manually takes seconds on an exam and catches any calculator slip in Fenske’s ratio $(x_D/(1-x_D))((1-x_B)/x_B)$.',
+    },
+    {
       id: 'p2_azeotrope',
       code: 'Problem 4.1',
       title: 'Azeotrope Existence, Composition & Pressure',
@@ -490,9 +700,9 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
       title: 'Hetero-Azeotropic Steam Distillation Yield',
       level: 'IChO Gold',
       context:
-        'Water ($1$, $M_1 = 18.015\\text{ g/mol}$) and chlorobenzene ($2$, $M_2 = 112.56\\text{ g/mol}$) are virtually immiscible liquids. At $363.2\\text{ K}$ ($90.0\\,^\\circ\\text{C}$), their pure vapor pressures are $p_1^* = 0.701\\text{ bar}$ and $p_2^* = 0.312\\text{ bar}$.',
+        'Water ($1$, $M_1 = 18.015\\text{ g/mol}$) and chlorobenzene ($2$, $M_2 = 112.56\\text{ g/mol}$) are virtually immiscible liquids. At $364.0\\text{ K}$ ($90.8\\,^\\circ\\text{C}$), their pure vapor pressures (from NIST Chemistry WebBook Antoine equations) are $p_1^* = 0.723\\text{ bar}$ and $p_2^* = 0.290\\text{ bar}$. (At $90.0\\,^\\circ\\text{C}$, $p_1^* = 0.701\\text{ bar}$ and $p_2^* = 0.282\\text{ bar}$, totaling only $0.983\\text{ bar}$.)',
       parts: [
-        'Explain why this two-phase mixture boils at $90.0\\,^\\circ\\text{C}$ under $P = 1.013\\text{ bar}$.',
+        'Explain why this two-phase mixture boils at $90.8\\,^\\circ\\text{C}$ under $P = 1.013\\text{ bar}$.',
         'Calculate the mole fractions $y_1$ and $y_2$ in the hetero-azeotropic vapor.',
         'Compute the mass ratio $m_2/m_1$ and weight percent of chlorobenzene in the condensed distillate.',
       ],
@@ -502,32 +712,102 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
           explanation:
             'Because the two liquid layers are nearly pure and do not dilute each other, both exert their full pure-component vapor pressure simultaneously.',
           equation:
-            'P_{\\text{tot}} = p_1^*(363.2\\text{ K}) + p_2^*(363.2\\text{ K}) = 0.701 + 0.312 = 1.013\\,\\text{bar}',
-          answer: 'Boils below both pure boiling points (100 °C and 132 °C)',
+            'P_{\\text{tot}} = p_1^*(364.0\\text{ K}) + p_2^*(364.0\\text{ K}) = 0.723 + 0.290 = 1.013\\,\\text{bar}',
+          answer: 'Boils at 90.8 °C, below both pure boiling points (100 °C and 131.7 °C)',
         },
         {
           part: '(b)',
           explanation:
             'Apply Dalton’s law to the ideal vapor above the three-phase $L_1$–$L_2$–$V$ invariant line.',
           equation:
-            'y_1 = \\frac{0.701}{1.013} = 0.692, \\qquad y_2 = \\frac{0.312}{1.013} = 0.308',
-          answer: 'y₁ = 0.692 (water),  y₂ = 0.308 (chlorobenzene)',
+            'y_1 = \\frac{0.723}{1.013} = 0.714, \\qquad y_2 = \\frac{0.290}{1.013} = 0.286',
+          answer: 'y₁ = 0.714 (water),  y₂ = 0.286 (chlorobenzene)',
         },
         {
           part: '(c)',
           explanation:
             'Multiply mole ratio by molar mass ratio to obtain distillate mass ratio.',
           equation:
-            '\\frac{m_2}{m_1} = \\frac{y_2 M_2}{y_1 M_1} = \\frac{0.308 \\times 112.56}{0.692 \\times 18.015} = 2.781',
-          answer: 'm₂/m₁ = 2.78  ⇒  73.6 wt% chlorobenzene in distillate',
+            '\\frac{m_2}{m_1} = \\frac{y_2 M_2}{y_1 M_1} = \\frac{0.286 \\times 112.56}{0.714 \\times 18.015} = 2.50',
+          answer: 'm₂/m₁ = 2.50  ⇒  71.5 wt% chlorobenzene in distillate',
         },
       ],
       examinerNote:
-        'Even though water makes up nearly $70\\text{ mol\\%}$ of the vapor, chlorobenzene dominates the mass collected ($73.6\\text{ wt\\%}$) because of its large molar mass ratio $M_2/M_1 = 6.25$.',
+        'Even though water makes up over $71\\text{ mol\\%}$ of the vapor, chlorobenzene dominates the mass collected ($71.5\\text{ wt\\%}$) because of its large molar mass ratio $M_2/M_1 = 6.25$. (Antoine constants from NIST WebBook: water $A=5.08354, B=1663.125, C=-45.622$; chlorobenzene $A=4.11083, B=1435.675, C=-55.124$, for $P$ in bar and $T$ in K.)',
+    },
+    {
+      id: 'p2_finite_reflux',
+      code: 'Problem 4.4',
+      title: 'Stepping Theoretical Plates at Finite Reflux Ratio',
+      level: 'National Final',
+      context:
+        'The same ideal binary mixture ($\\alpha = 2.50$) is now run in a rectifying column producing distillate $x_D = 0.90$ at a finite reflux ratio $R = L/D = 2.0$.',
+      parts: [
+        'Write the rectifying-section operating line $y_{n+1}(x_n)$.',
+        'Starting from a plate liquid at $x_0 = 0.50$, step through the first two theoretical stages to find $y_0, x_1, y_1, x_2$.',
+        'Explain why $x_1$ is smaller than the value you would obtain at total reflux ($R = \\infty$).',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation: 'Substitute $R = 2.0$ and $x_D = 0.90$ into $y = \\frac{R}{R+1}x + \\frac{x_D}{R+1}$.',
+          equation: 'y_{n+1} = \\frac{2}{3}x_n + 0.30',
+          answer: 'y = (2/3)x + 0.30  (passes through (0.90, 0.90) with y-intercept 0.30)',
+        },
+        {
+          part: '(b)',
+          explanation: 'Alternate vertically to $y = 2.5x/(1+1.5x)$ and horizontally back to $x = (3y - 0.90)/2$.',
+          equation: 'y_0 = 0.714 \\to x_1 = 0.621; \\qquad y_1 = 0.804 \\to x_2 = 0.756',
+          answer: 'y₀ = 0.714,  x₁ = 0.621,  y₁ = 0.804,  x₂ = 0.756',
+        },
+        {
+          part: '(c)',
+          explanation: 'At total reflux, $x_1$ equals $y_0 = 0.714$. Removing distillate product ($D > 0$) means falling liquid is diluted relative to rising vapor.',
+          equation: 'x_1(R=2) = 0.621 < x_1(R=\\infty) = 0.714',
+          answer: 'Smaller horizontal jump per stage increases total plate count required',
+        },
+      ],
+      examinerNote:
+        'A quick graphical check: the operating line always pivots around $(x_D, x_D)$ on the $y = x$ diagonal as you vary $R$. Lowering $R$ raises the $y$-intercept $x_D/(R+1)$ closer to the equilibrium curve.',
     },
   ],
 
   solid_liquid_topologies: [
+    {
+      id: 'p3_cooling_curve',
+      code: 'Problem 5.0',
+      title: 'Reading a Cooling Curve to Find Alloy Composition',
+      level: 'Preparatory',
+      context:
+        'A binary system $A$–$B$ forms a simple eutectic with pure solids $A$ and $B$ (no solid solubility) at $x_E = 0.30$ and $T_E = 600\\text{ K}$. Under constant heat-loss rate, a pure eutectic sample ($x_B = 0.30$) exhibits an isothermal plateau lasting $t_{\\max} = 40\\text{ s}$. An unknown alloy displays a cooling-rate break at $760\\text{ K}$ followed by an isothermal plateau at $600\\text{ K}$ lasting $24\\text{ s}$.',
+      parts: [
+        'Explain physically why the cooling curve changes slope at $760\\text{ K}$ and becomes completely horizontal at $600\\text{ K}$.',
+        'Calculate the two possible overall compositions $x_B$ of the unknown alloy consistent with $t_{\\text{arrest}} = 24\\text{ s}$.',
+        'Explain what additional single observation distinguishes the two candidate compositions.',
+      ],
+      solutionSteps: [
+        {
+          part: '(a)',
+          explanation: 'At $760\\text{ K}$ the liquid hits the liquidus ($F_{\\text{cond}} = 1$): primary crystallization releases latent heat, slowing cooling. At $600\\text{ K}$ three phases coexist ($F_{\\text{cond}} = 0$), locking $T$ constant until all liquid freezes.',
+          equation: 'F_{\\text{cond}}(L + S) = 1, \\qquad F_{\\text{cond}}(L + A + B) = 0',
+          answer: 'Slope break = liquidus onset (F=1); flat arrest = invariant eutectic reaction (F=0)',
+        },
+        {
+          part: '(b)',
+          explanation: 'Use Tammann triangle proportionality on both sides of $x_E = 0.30$.',
+          equation: 'x_{B,\\text{left}} = 0.30\\left(\\frac{24}{40}\\right) = 0.18, \\qquad x_{B,\\text{right}} = 1 - 0.70\\left(\\frac{24}{40}\\right) = 0.58',
+          answer: 'Either x_B = 0.18 (hypo-eutectic) or x_B = 0.58 (hyper-eutectic)',
+        },
+        {
+          part: '(c)',
+          explanation: 'Compare the primary crystallization temperature $760\\text{ K}$ against both liquidus branches or identify the primary crystal phase.',
+          equation: 'A\\text{ precipitates first} \\iff x_B = 0.18; \\qquad B\\text{ precipitates first} \\iff x_B = 0.58',
+          answer: 'Check whether solid A or solid B crystallizes first (or compare T_liq against diagram)',
+        },
+      ],
+      examinerNote:
+        'A single Tammann arrest time always gives *two* mirror candidates on opposite sides of the apex. Never stop at the first root unless the problem specifies which primary solid forms!',
+    },
     {
       id: 'p3_naphthalene_benzene',
       code: 'Problem 5.1',
@@ -567,7 +847,7 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
         },
       ],
       examinerNote:
-        'Notice that despite naphthalene having a much higher melting point ($353\\text{ K}$ vs $279\\text{ K}$), the eutectic sits very close to pure benzene ($x_B = 0.864$) because naphthalene’s higher $\\Delta_{\\text{fus}}H$ produces a stiffer solubility drop.',
+        'Notice that the eutectic sits very close to pure benzene ($x_B = 0.864$) partly because naphthalene has a much higher melting point ($353\\text{ K}$ vs. $279\\text{ K}$), and also because naphthalene’s larger $\\Delta_{\\text{fus}}H$ produces a steeper drop in $x_A(T)$ as the melt cools toward benzene’s freezing point.',
     },
     {
       id: 'p3_tammann_peritectic',
@@ -701,7 +981,7 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
       title: 'Alkemade Sub-Triangle Identification & Phase Fractions',
       level: 'National Final',
       context:
-        'A ternary solid-state system $A$–$B$–$C$ contains a congruent binary compound $BC = (0.00, 0.50, 0.50)$ and a congruent ternary compound $T = ABC = (0.36, 0.32, 0.32)$. The Alkemade triangulation includes the compatibility sub-triangle $(B, BC, T)$ with pure $B = (0, 1, 0)$. Consider a solidified equilibrium mixture of overall composition $P = (0.18, 0.44, 0.38)$.',
+        'A ternary solid-state system $A$–$B$–$C$ contains a congruent binary compound $BC = (0.00, 0.50, 0.50)$ and a congruent ternary compound $T = (0.36, 0.32, 0.32)$. The Alkemade triangulation includes the compatibility sub-triangle $(B, BC, T)$ with pure $B = (0, 1, 0)$. Consider a solidified equilibrium mixture of overall composition $P = (0.18, 0.44, 0.38)$.',
       parts: [
         'Formulate the 3-component barycentric linear system $\\mathbf{P} = f_B\\mathbf{B} + f_{BC}\\mathbf{BC} + f_T\\mathbf{T}$.',
         'Solve for the exact equilibrium phase fractions $f_B$, $f_{BC}$, and $f_T$.',
@@ -730,7 +1010,7 @@ export const SOLVED_PROBLEMS: Record<ChapterId, SolvedProblem[]> = {
             'A point lies inside a triangle if and only if all three barycentric coordinates are non-negative and sum to $1$.',
           equation:
             'f_B, f_{BC}, f_T > 0 \\quad \\text{and} \\quad 0.06 + 0.44 + 0.50 = 1.00',
-          answer: 'Confirmed inside (B, BC, T); equilibrium solids are B + BC + ABC',
+          answer: 'Confirmed inside (B, BC, T); equilibrium solids are B + BC + T',
         },
       ],
       examinerNote:

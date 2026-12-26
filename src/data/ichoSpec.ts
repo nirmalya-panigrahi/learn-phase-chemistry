@@ -32,13 +32,54 @@ export const ICHO_SPEC: Record<ChapterId, SectionSpec> = {
   pure_phase_boundaries: {
     id: 'pure_phase_boundaries',
     chapter: '01',
-    shortLabel: 'Pure Phases',
-    title: 'Pure-Component Phases and Clapeyron Equilibria',
+    shortLabel: 'Phase Rule & Pure',
+    title: 'Phase Rule, Pure Phases, and Clapeyron Equilibria',
     subtitle:
-      'Chemical potential planes μ(T, P), entropy and volume slopes, Clapeyron coexistence lines, triple points, and the water anomaly.',
+      'Gibbs phase rule F = C − P + 2, chemical potential planes μ(T, P), Clapeyron coexistence lines, triple points, critical/supercritical fluids, and the water anomaly.',
     canvasCoupling:
-      'Links μ(T) phase-crossing intersections directly to the P–T coexistence map and live Clapeyron / Clausius–Clapeyron slopes.',
+      'Couples the phase-rule variance counter and μ(T) crossing intersections directly to the P–T coexistence map, supercritical region, and live Clapeyron slopes.',
     lemmas: [
+      {
+        id: 'gibbs_phase_rule',
+        name: 'The Gibbs Phase Rule (F = C − P + 2)',
+        statement:
+          'At thermodynamic equilibrium, the number of intensive variables you can adjust independently without destroying any coexisting phase is the variance (degrees of freedom) F = C − P + 2, where C = N − R − S is the number of independent components (species minus independent reactions and stoichiometric constraints) and P is the number of coexisting phases.',
+        governingEquations: [
+          'F = C - P + 2 \\qquad (C = N - R - S)',
+          'F_{\\text{cond}} = C - P + 1 \\qquad (\\text{fixed } P_{\\text{ext}},\\text{ e.g. } 1\\text{ bar})',
+        ],
+        keyInvariants: [
+          'Intensive variables describing all P phases total 2 + P(C − 1); equating chemical potentials removes C(P − 1) variables, leaving F = C − P + 2',
+          'For a pure substance (C = 1): single phase is bivariant (F = 2), two-phase line is univariant (F = 1), triple point is invariant (F = 0)',
+          'Four phases of a pure substance cannot coexist at equilibrium (F = −1)',
+        ],
+        boundaryLimits: [
+          {
+            label: 'Condensed (constant-pressure) systems',
+            text: 'Fixing pressure removes 1 degree of freedom, giving F_cond = C − P + 1. Thus a binary eutectic (C = 2, P = 3) is isothermal (F_cond = 0).',
+          },
+          {
+            label: 'Special stoichiometric constraints',
+            text: 'Decomposing NH₄Cl(s) ⇌ NH₃(g) + HCl(g) in an evacuated vessel forces p(NH₃) = p(HCl), adding S = 1 so C = 3 − 1 − 1 = 1.',
+          },
+        ],
+        useCases: [
+          'Checking the maximum number of phases that can coexist at a eutectic, peritectic, or triple point.',
+          'Determining whether an equilibrium system locks temperature, pressure, or composition automatically.',
+        ],
+        pitfalls: [
+          'Setting C equal to total chemical species N while forgetting independent equilibrium reactions R or charge/stoichiometry constraints S.',
+          'Using F = C − P + 2 instead of F_cond = C − P + 1 on a constant-pressure T–x diagram.',
+        ],
+        drill: {
+          setup:
+            'Solid CaCO₃(s) decomposes reversibly into solid CaO(s) and gaseous CO₂(g) in a closed vessel.',
+          question:
+            'Determine C, P, and F (how many variables among T and P can be varied freely).',
+          expectedCheck:
+            'N = 3 species, R = 1 reaction, S = 0 ⇒ C = 2; P = 3 (two distinct solids + 1 gas) ⇒ F = 2 − 3 + 2 = 1 (fixing T uniquely fixes P(CO₂)).',
+        },
+      },
       {
         id: 'chemical_potential_slopes',
         name: 'Fundamental Differential and μ(T, P) Slope Hierarchy',
@@ -128,12 +169,12 @@ export const ICHO_SPEC: Record<ChapterId, SectionSpec> = {
   solutions_activity: {
     id: 'solutions_activity',
     chapter: '02',
-    shortLabel: 'Activity & Laws',
-    title: 'Solutions, Activity, and Colligative Properties',
+    shortLabel: 'Solutions & Laws',
+    title: 'Solutions, Gas Solubility, Colligative & Distribution Laws',
     subtitle:
-      'Bridging pure substances to mixtures via μᵢ = μᵢ° + RT ln(γᵢxᵢ), Raoult vs. Henry standard states, colligative lowering, and excess functions.',
+      'Raoult vs. Henry standard states, pressure/temperature gas solubility, colligative molar mass with association/dissociation, excess functions, and Nernst repeated extraction.',
     canvasCoupling:
-      'Updates Raoult/Henry vapor-pressure lines, excess Gibbs energy G^E, and dilute solvent chemical-potential lowering from shared T and Ω.',
+      'Updates Raoult/Henry lines, gas solubility curves, colligative shifts (including association i < 1 and dissociation i > 1), excess Gibbs energy G^E, and multi-stage extraction balances.',
     lemmas: [
       {
         id: 'raoult_henry_standard_states',
@@ -177,23 +218,105 @@ export const ICHO_SPEC: Record<ChapterId, SectionSpec> = {
         },
       },
       {
-        id: 'colligative_excess_functions',
-        name: 'Colligative Lowering and Excess Thermodynamic Functions',
+        id: 'gas_solubility_supercritical',
+        name: 'Gas Solubility (P, T) and Supercritical Fluid Behaviour',
         statement:
-          'Adding non-volatile solute lowers solvent chemical potential by RT ln x_solvent < 0, automatically depressing the freezing point, elevating the boiling point, and requiring osmotic pressure Π to restore μ_solvent equality across a membrane. For real mixtures, temperature derivatives of G^E isolate H^E and S^E.',
+          'At moderate pressures, dissolved gas concentration rises linearly with partial pressure (Henry’s law: c_g = k_H(T) p_g). Because dissolving most small gases in water is exothermic (Δ_sol H < 0), raising temperature lowers solubility exponentially via the van ’t Hoff relation. Above a pure substance’s critical point (T_c, P_c), liquid and vapor merge into a single supercritical fluid with no meniscus and continuously tunable density.',
         governingEquations: [
-          '\\Delta T_f = i K_f m, \\qquad \\Delta T_b = i K_b m, \\qquad \\Pi = i c R T',
-          'K_f = \\frac{RT_{m}^2 M_s}{\\Delta_{\\text{fus}}H_s}, \\qquad K_b = \\frac{RT_{b}^2 M_s}{\\Delta_{\\text{vap}}H_s}',
-          'S_m^E = -\\left(\\frac{\\partial G_m^E}{\\partial T}\\right)_{P,x}, \\qquad H_m^E = G_m^E + T S_m^E = -T^2\\left(\\frac{\\partial(G_m^E/T)}{\\partial T}\\right)_{P,x}',
+          'c_g = k_H(T)\\,p_g, \\qquad \\ln\\!\\left(\\frac{k_H(T_2)}{k_H(T_1)}\\right) = -\\frac{\\Delta_{\\text{sol}}H}{R}\\left(\\frac{1}{T_2} - \\frac{1}{T_1}\\right)',
+          '\\text{At } T > T_c,\\; P > P_c:\\quad \\rho_\\ell = \\rho_g,\\quad \\Delta_{\\text{vap}}H = 0,\\quad \\Delta_{\\text{vap}}V = 0',
         ],
         keyInvariants: [
-          'Every colligative shift depends on total effective solute particle count (van ’t Hoff factor i)',
-          'At constant (T, P), lowering μ_solvent pushes the μ_l curve down, widening the liquid temperature window',
-          'G_m^E = H_m^E − T S_m^E determines whether heat is absorbed or released on mixing',
+          'Doubling partial pressure at fixed T doubles dissolved gas concentration (for non-reacting ideal gases)',
+          'Exothermic dissolution (Δ_sol H < 0) makes cold water hold far more O₂ and CO₂ than warm water',
+          'A liquid can transform continuously into a gas without boiling by routing around (T_c, P_c) through the supercritical region',
         ],
         boundaryLimits: [
           {
-            label: 'Ideal regular solution (dΩ/dT = 0)',
+            label: 'Reactive gases & high pressure',
+            text: 'Henry’s law applies only to the physically dissolved neutral species (e.g., CO₂(aq)), not total ionized carbon (HCO₃⁻, CO₃²⁻), and deviates at high pressure where fugacity f_g ≠ p_g.',
+          },
+          {
+            label: 'Critical opalescence',
+            text: 'Right near (T_c, P_c), isothermal compressibility κ_T diverges, causing density fluctuations that scatter visible light strongly.',
+          },
+        ],
+        useCases: [
+          'Predicting dissolved O₂ levels in cold vs. warm lakes or pressurized carbonated beverages.',
+          'Explaining why supercritical CO₂ (T_c = 304.1 K, P_c = 73.8 bar) acts as a tunable, residue-free extraction solvent.',
+        ],
+        pitfalls: [
+          'Confusing the two reciprocal definitions of Henry’s constant (c = k_H p vs. p = H c) and flipping the sign of the temperature shift.',
+          'Drawing a phase boundary line extending past the critical point into the supercritical region.',
+        ],
+        drill: {
+          setup:
+            'For O₂ in water, k_H°(298.15 K) = 1.30 × 10⁻³ mol/(kg·bar) and d(ln k_H)/d(1/T) = 1500 K.',
+          question:
+            'Calculate the O₂ molality under air (p_O₂ = 0.21 bar) at 25 °C and explain whether warming to 45 °C raises or lowers it.',
+          expectedCheck:
+            'At 25 °C: m = 1.30×10⁻³ × 0.21 = 0.273 mmol/kg (8.74 mg/kg). Warming to 45 °C lowers solubility to 0.199 mmol/kg (6.37 mg/kg).',
+        },
+      },
+      {
+        id: 'colligative_properties_molar_mass',
+        name: 'Colligative Properties: Molar Mass, Association & Dissociation',
+        statement:
+          'Dissolving a non-volatile solute lowers solvent chemical potential by RT ln x_s, producing four proportional shifts: vapor-pressure lowering, freezing-point depression ΔT_f, boiling-point elevation ΔT_b, and osmotic pressure Π. Comparing expected and observed shifts gives molar mass M₂ and the van ’t Hoff factor i, distinguishing dissociation (i > 1) from association such as dimerization (i < 1).',
+        governingEquations: [
+          '\\Delta T_f = i K_f m = i K_f \\frac{w_2 / M_2}{w_1}, \\qquad \\Delta T_b = i K_b m, \\qquad \\Pi = i c R T = \\frac{i w_2 R T}{M_2 V}',
+          '\\text{Dissociation } (A \\rightleftharpoons \\nu B):\\; i = 1 + (\\nu - 1)\\alpha, \\qquad \\text{Association } (nA \\rightleftharpoons A_n):\\; i = 1 - \\left(1 - \\tfrac{1}{n}\\right)\\alpha',
+          'M_{\\text{obs}} = \\frac{M_{\\text{true}}}{i}',
+        ],
+        keyInvariants: [
+          'Dissociation splits molecules into more particles (i > 1), making apparent molar mass M_obs smaller than M_true',
+          'Association joins molecules into dimers/oligomers (i < 1), making apparent molar mass M_obs larger than M_true',
+          'Osmotic pressure is orders of magnitude more sensitive than ΔT_f or ΔT_b for macromolecular molar masses',
+        ],
+        boundaryLimits: [
+          {
+            label: 'Dilute-solution limit',
+            text: 'Linear formulas ΔT_f = iK_f m and Π = icRT rely on ln(1 − x_2) ≈ −x_2 and unit solvent activity coefficient (γ_s ≈ 1).',
+          },
+          {
+            label: 'Ion pairing',
+            text: 'In real electrolyte solutions, electrostatic attractions keep experimental i slightly below the ideal integer ν.',
+          },
+        ],
+        useCases: [
+          'Determining the degree of dimerization of carboxylic acids (e.g., benzoic acid) in non-polar solvents like benzene.',
+          'Measuring protein and polymer molar masses via membrane osmometry.',
+        ],
+        pitfalls: [
+          'Using molarity c in ΔT_f = iK_f m (which requires molality in kg of solvent) or using g instead of kg for solvent mass w₁.',
+          'Writing i = 1 + (n − 1)α for association instead of i = 1 − (1 − 1/n)α.',
+        ],
+        drill: {
+          setup:
+            '2.44 g of benzoic acid (M = 122.12 g/mol) in 100.0 g benzene (K_f = 5.12 K·kg/mol) depresses the freezing point by ΔT_f = 0.562 K.',
+          question:
+            'Find the apparent molar mass M_obs, van ’t Hoff factor i, and degree of dimerization α (2A ⇌ A₂).',
+          expectedCheck:
+            'M_obs = (5.12 × 2.44 × 1000) / (100 × 0.562) = 222.3 g/mol;  i = 122.12 / 222.3 = 0.549;  α = 2(1 − 0.549) = 0.901 (≈ 90% dimerized).',
+        },
+      },
+      {
+        id: 'colligative_excess_functions',
+        name: 'Excess Thermodynamic Functions and Temperature Dependence',
+        statement:
+          'While colligative formulas capture dilute ideal solvent lowering, real concentrated mixtures deviate by the molar excess Gibbs energy G_m^E = G_m − G_m^ideal = RT Σ xᵢ ln γᵢ. Taking exact temperature derivatives of G_m^E separates excess entropy S_m^E and excess enthalpy H_m^E.',
+        governingEquations: [
+          'G_m^E = RT(x_1\\ln\\gamma_1 + x_2\\ln\\gamma_2) = H_m^E - T S_m^E',
+          'S_m^E = -\\left(\\frac{\\partial G_m^E}{\\partial T}\\right)_{P,x}, \\qquad H_m^E = G_m^E + T S_m^E = -T^2\\left(\\frac{\\partial(G_m^E/T)}{\\partial T}\\right)_{P,x}',
+        ],
+        keyInvariants: [
+          'G_m^E = 0 across all temperatures defines an ideal solution (H_m^E = 0 and S_m^E = 0)',
+          'At a single compensation temperature where G_m^E = 0, a real solution can still have H_m^E = TS_m^E ≠ 0',
+          'Positive H_m^E means endothermic mixing (weaker unlike interactions)',
+        ],
+        boundaryLimits: [
+          {
+            label: 'Regular solution (dΩ/dT = 0)',
             text: 'S_m^E = 0 and H_m^E = G_m^E = Ω x₁ x₂ (athermal vs. regular distinction).',
           },
           {
@@ -202,19 +325,61 @@ export const ICHO_SPEC: Record<ChapterId, SectionSpec> = {
           },
         ],
         useCases: [
-          'Determining electrolyte degree of dissociation α from freezing-point depression or osmotic pressure.',
           'Separating enthalpic and entropic mixing contributions from a measured G^E(T, x) expression.',
+          'Identifying whether heat is absorbed or released when real liquids mix isothermally.',
         ],
         pitfalls: [
-          'Confusing molarity c (used in Π = icRT) with molality m (used in ΔT_f and ΔT_b).',
           'Forgetting the negative sign in S^E = −(∂G^E/∂T)_P.',
+          'Assuming Δ_mix S^E = 0 when Ω depends explicitly on temperature.',
         ],
         drill: {
           setup:
             'A mixture obeys G_m^E = x₁x₂(6000 − 10T) J/mol at T = 300 K and x₁ = 0.50.',
           question: 'Calculate G_m^E, S_m^E, and H_m^E per mole of mixture.',
           expectedCheck:
-            'G_m^E = +750 J/mol,  S_m^E = +2.50 J/(mol·K),  H_m^E = +1500 J/mol (ideal at T = 600 K).',
+            'G_m^E = +750 J/mol,  S_m^E = +2.50 J/(mol·K),  H_m^E = +1500 J/mol (pseudo-ideal at T = 600 K).',
+        },
+      },
+      {
+        id: 'nernst_distribution_extraction',
+        name: 'Nernst Distribution Law and Repeated Solvent Extraction',
+        statement:
+          'When a solute distributes between two immiscible solvents (1 = aqueous, 2 = organic) in the same molecular form, equality of chemical potentials locks the concentration ratio at a constant partition coefficient K_D = c₂/c₁. Splitting a fixed volume V₂ of extracting solvent into n equal sequential portions always extracts strictly more solute than one single batch extraction.',
+        governingEquations: [
+          'K_D = \\frac{c_{\\text{org}}}{c_{\\text{aq}}}, \\qquad f_n = \\frac{w_n}{w_0} = \\left(\\frac{V_1}{V_1 + K_D\\,V_2/n}\\right)^n',
+          '\\lim_{n \\to \\infty} f_n = \\exp\\!\\left(-\\frac{K_D V_2}{V_1}\\right)',
+          'D_{\\text{acid}} = \\frac{K_D}{1 + K_a/[\\text{H}^+]}, \\qquad D_{\\text{dimer}} = K_D\\left(1 + 2 K_{\\text{dim}} K_D c_{\\text{aq}}\\right)',
+        ],
+        keyInvariants: [
+          'Using n smaller portions of volume V₂/n leaves strictly less solute behind than 1 portion of volume V₂ (for every n ≥ 2)',
+          'The fraction extracted depends on K_D and the phase-volume ratio V₂/V₁, never on initial mass w₀ (when K_D is constant)',
+          'If solute dissociates or dimerizes in one solvent, use the effective distribution ratio D = c_tot,org / c_tot,aq',
+        ],
+        boundaryLimits: [
+          {
+            label: 'Infinite-stage limit (n → ∞)',
+            text: 'Repeated batch extraction approaches exp(−K_D V₂/V₁); even infinitely many tiny portions cannot reach 100% with finite V₂.',
+          },
+          {
+            label: 'pH control of weak acids/bases',
+            text: 'Only the neutral species extracts cleanly into non-polar solvents; raising pH above pK_a traps an acid in water as A⁻.',
+          },
+        ],
+        useCases: [
+          'Designing optimal multi-stage laboratory liquid–liquid extractions.',
+          'Quantifying pH-swing separation of amines or carboxylic acids and dimerization in organic solvents.',
+        ],
+        pitfalls: [
+          'Computing the fraction remaining as (V₁/(V₁ + K_D V₂))^n instead of dividing V₂ by n inside each step.',
+          'Inverting K_D when the problem defines K_D = c_aq / c_org instead of c_org / c_aq.',
+        ],
+        drill: {
+          setup:
+            '1.00 g of solute (K_D = c_org/c_aq = 4.0) is dissolved in 100 mL water and extracted with 100 mL total ether.',
+          question:
+            'Compare the percentage extracted using 1 × 100 mL versus 2 × 50 mL portions.',
+          expectedCheck:
+            '1 × 100 mL: f₁ = 100/500 = 20.0% left (80.0% extracted).  2 × 50 mL: f₂ = (100/300)² = 11.1% left (88.9% extracted).',
         },
       },
     ],
@@ -446,6 +611,47 @@ export const ICHO_SPEC: Record<ChapterId, SectionSpec> = {
         },
       },
       {
+        id: 'theoretical_plates_mccabe_thiele',
+        name: 'Counting Theoretical Plates in Fractional Distillation',
+        statement:
+          'Each theoretical plate (equilibrium stage) in a fractional distillation column brings rising vapor and falling liquid to full equilibrium (y_n in equilibrium with x_n). Stepping vertically to the y–x curve and horizontally back to the operating line counts the exact stages required to enrich bottoms x_B to distillate x_D.',
+        governingEquations: [
+          'N_{\\min} = \\frac{\\ln\\!\\left[\\left(\\dfrac{x_D}{1 - x_D}\\right)\\left(\\dfrac{1 - x_B}{x_B}\\right)\\right]}{\\ln\\alpha} \\quad (\\text{Fenske, total reflux } R = \\infty)',
+          'y_{n+1} = \\frac{R}{R + 1}x_n + \\frac{x_D}{R + 1} \\quad (\\text{rectifying operating line})',
+        ],
+        keyInvariants: [
+          'At total reflux (R = ∞), the operating line is the diagonal y = x and the plate count reaches its theoretical minimum N_min',
+          'Lowering reflux ratio R tilts the operating line closer to the equilibrium curve, requiring strictly more plates',
+          'Total stages counted from the staircase include the reboiler unless stated otherwise',
+        ],
+        boundaryLimits: [
+          {
+            label: 'Azeotrope pinch',
+            text: 'At an azeotrope (y = x), vertical step height drops to zero—no finite number of theoretical plates can cross x_az.',
+          },
+          {
+            label: 'Minimum reflux (R_min)',
+            text: 'If the operating line touches the equilibrium curve before reaching x_B, required plates diverge to infinity.',
+          },
+        ],
+        useCases: [
+          'Estimating minimum column stages for separating ideal mixtures like benzene–toluene.',
+          'Explaining graphically why a finite reflux ratio increases stage count compared to total reflux.',
+        ],
+        pitfalls: [
+          'Forgetting whether the question asks for total stages (including the reboiler) or column plates only (N_total − 1).',
+          'Applying the constant-α Fenske equation across an azeotrope.',
+        ],
+        drill: {
+          setup:
+            'An ideal mixture with constant α = 2.50 is distilled at total reflux from x_B = 0.20 to x_D = 0.90.',
+          question:
+            'Calculate the Fenske minimum number of theoretical stages N_min (including the reboiler).',
+          expectedCheck:
+            'N_min = ln[(0.90/0.10)(0.80/0.20)] / ln(2.50) = ln(36)/0.9163 = 3.91 ⇒ 4 whole stages.',
+        },
+      },
+      {
         id: 'rayleigh_differential_distillation',
         name: 'Rayleigh Differential Distillation',
         statement:
@@ -477,7 +683,7 @@ export const ICHO_SPEC: Record<ChapterId, SectionSpec> = {
           question:
             'If L/L₀ = 0.50 (half boiled off), verify the direction and magnitude of x₁ depletion.',
           expectedCheck:
-            'x₁ drops strictly below 0.50 (numerical check: x₁ ≈ 0.376).',
+            'x₁ drops strictly below 0.50 (numerical check: x₁ ≈ 0.382).',
         },
       },
     ],
@@ -525,7 +731,7 @@ export const ICHO_SPEC: Record<ChapterId, SectionSpec> = {
             'Tₘ,A = 400 K, Δ_fus H_A = 10 kJ/mol;  Tₘ,B = 350 K, Δ_fus H_B = 12 kJ/mol.',
           question:
             'Verify x_A + x_B = 1 at the ideal eutectic temperature T_E.',
-          expectedCheck: 'T_E ≈ 311 K, with x_A ≈ 0.42 and x_B ≈ 0.58.',
+          expectedCheck: 'T_E ≈ 309.6 K, with x_A ≈ 0.42 and x_B ≈ 0.58.',
         },
       },
       {

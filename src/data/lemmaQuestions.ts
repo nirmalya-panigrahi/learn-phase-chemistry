@@ -10,7 +10,20 @@ export interface LemmaQuestion {
  * one of the 14 lemmas across Chapters 01–06 (28 questions total).
  */
 export const LEMMA_QUESTIONS: Record<string, LemmaQuestion> = {
-  // Chapter 01 — Pure Phases & Clapeyron
+  // Chapter 01 — Phase Rule, Pure Phases & Clapeyron
+  gibbs_phase_rule: {
+    prompt:
+      'When solid $\\text{CaCO}_3$ decomposes reversibly in a closed vessel ($\\text{CaCO}_3\\text{(s)} \\rightleftharpoons \\text{CaO(s)} + \\text{CO}_2\\text{(g)}$), what are the independent components $C$, phases $P$, and degrees of freedom $F$?',
+    options: [
+      '$C = 3,\\; P = 3,\\; F = 2$',
+      '$C = 2,\\; P = 3,\\; F = 1$',
+      '$C = 2,\\; P = 2,\\; F = 2$',
+      '$C = 1,\\; P = 3,\\; F = 0$',
+    ],
+    correctIndex: 1,
+    explanation:
+      'There are $N = 3$ species and $R = 1$ independent reaction, so $C = 3 - 1 = 2$. Solid $\\text{CaCO}_3$, solid $\\text{CaO}$, and gaseous $\\text{CO}_2$ form $P = 3$ distinct phases. Hence $F = C - P + 2 = 2 - 3 + 2 = 1$: fixing $T$ uniquely locks $P_{\\text{CO}_2}$.',
+  },
   chemical_potential_slopes: {
     prompt:
       'For a pure substance at constant pressure, why does the chemical potential curve $\\mu(T)$ bend concave downward as temperature rises?',
@@ -52,6 +65,32 @@ export const LEMMA_QUESTIONS: Record<string, LemmaQuestion> = {
     explanation:
       'In a regular solution, $\\ln\\gamma_1^R = (\\Omega/RT)(1 - x_1)^2$. At infinite dilution ($x_1 \\to 0$), $\\gamma_1^{\\infty,R} = e^{\\Omega/RT} > 1$, pushing the initial tangent slope $k_{H,1} = \\gamma_1^{\\infty,R} p_1^*$ strictly above $p_1^*$.',
   },
+  gas_solubility_supercritical: {
+    prompt:
+      'For a sparingly soluble gas dissolving exothermically in water ($\\Delta_{\\text{sol}}H < 0$), how does its equilibrium concentration change when you double partial pressure $p_g$ and warm the water?',
+    options: [
+      'Doubles with $2p_g$, and increases with rising $T$',
+      'Doubles with $2p_g$, and decreases with rising $T$',
+      'Halves with $2p_g$, and decreases with rising $T$',
+      'Remains independent of $T$ as long as $p_g$ is constant',
+    ],
+    correctIndex: 1,
+    explanation:
+      'By Henry’s law ($c_g = k_H(T) p_g$), doubling $p_g$ doubles $c_g$ at constant $T$. Because $\\Delta_{\\text{sol}}H < 0$, Le Chatelier’s principle and the van ’t Hoff equation force $k_H(T)$ to fall exponentially as $T$ rises.',
+  },
+  colligative_properties_molar_mass: {
+    prompt:
+      'Benzoic acid dimerizes in benzene ($2\\text{A} \\rightleftharpoons \\text{A}_2$) with degree of association $\\alpha = 0.80$. What is its van ’t Hoff factor $i$ and how does $M_{\\text{obs}}$ compare with $M_{\\text{true}}$?',
+    options: [
+      '$i = 1.80$, so $M_{\\text{obs}} < M_{\\text{true}}$',
+      '$i = 0.60$, so $M_{\\text{obs}} = M_{\\text{true}}/0.60 > M_{\\text{true}}$',
+      '$i = 0.40$, so $M_{\\text{obs}} = 0.40\\,M_{\\text{true}}$',
+      '$i = 0.80$, so $M_{\\text{obs}} = M_{\\text{true}}/0.80$',
+    ],
+    correctIndex: 1,
+    explanation:
+      'For dimerization ($n = 2$), $i = 1 - (1 - 1/2)\\alpha = 1 - 0.40 = 0.60$. Fewer independent solute particles produce a smaller $\\Delta T_f$, making the apparent molar mass $M_{\\text{obs}} = M_{\\text{true}}/0.60 \\approx 1.67\\,M_{\\text{true}}$.',
+  },
   colligative_excess_functions: {
     prompt:
       'An experimental mixture obeys $G_m^E = x_1 x_2(a - bT)$ with $a, b > 0$. What are its excess entropy $S_m^E$ and excess enthalpy $H_m^E$?',
@@ -64,6 +103,20 @@ export const LEMMA_QUESTIONS: Record<string, LemmaQuestion> = {
     correctIndex: 1,
     explanation:
       'From $S_m^E = -(\\partial G_m^E/\\partial T)_{P,x} = +b x_1 x_2$, we immediately recover $H_m^E = G_m^E + TS_m^E = (a - bT + bT)x_1 x_2 = a x_1 x_2$.',
+  },
+
+  nernst_distribution_extraction: {
+    prompt:
+      'A solute has partition coefficient $K_D = c_{\\text{org}}/c_{\\text{aq}} = 4.0$. Comparing one single extraction with $100\\,\\text{mL}$ ether versus two sequential extractions with $50\\,\\text{mL}$ each from $100\\,\\text{mL}$ aqueous solution, which extracts more?',
+    options: [
+      'Both extract exactly $80.0\\%$ because total ether volume is $100\\,\\text{mL}$',
+      'Single $100\\,\\text{mL}$ extracts $88.9\\%$ vs. $80.0\\%$ for two portions',
+      'Two $50\\,\\text{mL}$ portions extract $88.9\\%$ vs. $80.0\\%$ for one $100\\,\\text{mL}$ wash',
+      'Two $50\\,\\text{mL}$ portions extract $96.0\\%$ vs. $80.0\\%$ for one wash',
+    ],
+    correctIndex: 2,
+    explanation:
+      'Single wash: $f_1 = 100/(100 + 4\\times 100) = 0.200$ ($80.0\\%$ extracted). Two washes: $f_2 = [100/(100 + 4\\times 50)]^2 = (1/3)^2 = 0.111$ ($88.9\\%$ extracted).',
   },
 
   // Chapter 03 — Gibbs Landscapes & Convex Hulls
@@ -133,6 +186,19 @@ export const LEMMA_QUESTIONS: Record<string, LemmaQuestion> = {
     correctIndex: 1,
     explanation:
       'At an azeotrope, $\\alpha_{12} = (\\gamma_1 p_1^*)/(\\gamma_2 p_2^*) = 1$. Its extreme ratio occurs as $x_1 \\to 0$ (or $1$), where $\\gamma_1/\\gamma_2 = e^{\\Omega/RT}$, requiring $\\Omega/(RT) > |\\ln(p_1^*/p_2^*)| = \\ln 2 \\approx 0.693$.',
+  },
+  theoretical_plates_mccabe_thiele: {
+    prompt:
+      'On a McCabe–Thiele $y$–$x$ diagram, how does switching from total reflux ($R = \\infty$) to a finite reflux ratio ($R = 2.0$) change the number of theoretical plates needed for the same separation?',
+    options: [
+      'Decreases the plates needed because the operating line gets steeper',
+      'Increases the plates needed because the operating line moves closer to the equilibrium curve',
+      'Leaves the plate count identical because $\\alpha$ is unchanged',
+      'Allows the distillation to cross a minimum-boiling azeotrope',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Total reflux ($y = x$) gives the widest possible vertical gap between operating line and equilibrium curve, achieving the Fenske minimum $N_{\\min}$. Finite $R$ raises the operating line toward $y_{\\text{eq}}(x)$, shrinking each step and requiring more plates.',
   },
   rayleigh_differential_distillation: {
     prompt:
@@ -210,6 +276,14 @@ export const LEMMA_QUESTIONS: Record<string, LemmaQuestion> = {
  * drill multiple angles of each concept (total 28 interactive MCQs).
  */
 export const LEMMA_BONUS_QUESTIONS: Record<string, LemmaQuestion> = {
+  gibbs_phase_rule: {
+    prompt:
+      'On a constant-pressure binary $T$–$x$ phase diagram ($C = 2$), how many degrees of freedom remain at a three-phase eutectic horizontal line?',
+    options: ['$F_{\\text{cond}} = 2$', '$F_{\\text{cond}} = 1$', '$F_{\\text{cond}} = 0$ (isothermal)', '$F_{\\text{cond}} = -1$'],
+    correctIndex: 2,
+    explanation:
+      'With pressure already fixed, the condensed phase rule is $F_{\\text{cond}} = C - P + 1 = 2 - 3 + 1 = 0$. Temperature and all three phase compositions are locked until one phase disappears.',
+  },
   chemical_potential_slopes: {
     prompt:
       'For a substance whose solid is less dense than its liquid ($V_s > V_\\ell$), raising pressure at fixed temperature near $T_m$ causes:',
@@ -249,6 +323,32 @@ export const LEMMA_BONUS_QUESTIONS: Record<string, LemmaQuestion> = {
     explanation:
       'Reference states are mathematical bookkeeping choices. Shifting $\\mu_1^\\circ$ upward by $+RT\\ln\\gamma_1^{\\infty,R}$ divides $\\gamma_1$ by $\\gamma_1^{\\infty,R}$ so that $\\mu_1 = \\mu_1^\\circ + RT\\ln(\\gamma_1 x_1)$ and $p_1$ stay invariant.',
   },
+  gas_solubility_supercritical: {
+    prompt:
+      'Which statement correctly describes a pure substance held strictly above both its critical temperature $T_c$ and critical pressure $P_c$?',
+    options: [
+      'Liquid and gas coexist in equilibrium across a flat horizontal meniscus',
+      'Only one homogeneous supercritical fluid exists; $\\Delta_{\\text{vap}}H = 0$ and $\\Delta_{\\text{vap}}V = 0$',
+      'Raising pressure above $P_c$ always condenses the vapor by boiling',
+      'The Clausius–Clapeyron equation becomes exact above $T_c$',
+    ],
+    correctIndex: 1,
+    explanation:
+      'The vaporization curve terminates at $(T_c, P_c)$. Beyond both critical coordinates, no phase boundary separates liquid and gas; density varies smoothly without boiling.',
+  },
+  colligative_properties_molar_mass: {
+    prompt:
+      'Why is osmotic pressure $\\Pi$ strongly preferred over freezing-point depression $\\Delta T_f$ when determining the molar mass of a protein ($M \\approx 50\\,\\text{kg/mol}$)?',
+    options: [
+      'Because proteins dissociate into thousands of ions in water',
+      'Because even a tiny $10^{-4}\\,\\text{mol/L}$ solution gives a measurable $\\Pi$ of several millibar, whereas $\\Delta T_f < 0.001\\,\\text{K}$',
+      'Because $\\Pi$ depends on mass concentration independent of $M$',
+      'Because $K_f$ becomes negative for macromolecules',
+    ],
+    correctIndex: 1,
+    explanation:
+      'At $298\\,\\text{K}$, $10^{-4}\\,\\text{mol/L}$ gives $\\Pi \\approx 2.5\\,\\text{mbar}$ (about $2.5\\,\\text{cm}$ of water column, easily measured), while $\\Delta T_f \\approx 0.00019\\,\\text{K}$ is buried in thermometer noise.',
+  },
   colligative_excess_functions: {
     prompt:
       'A solution contains $0.10\\,\\text{mol/kg}$ of a weak binary electrolyte $AB$ that is $50\\%$ dissociated in water. What is its effective van ’t Hoff factor $i$?',
@@ -256,6 +356,19 @@ export const LEMMA_BONUS_QUESTIONS: Record<string, LemmaQuestion> = {
     correctIndex: 2,
     explanation:
       'For $AB \\rightleftharpoons A^+ + B^-$ ($\\nu = 2$) with degree of dissociation $\\alpha = 0.50$, $i = 1 + (\\nu - 1)\\alpha = 1 + (1)(0.50) = 1.50$.',
+  },
+  nernst_distribution_extraction: {
+    prompt:
+      'A weak monoprotic acid $\\text{HA}$ ($\\text{p}K_a = 4.2$) extracts into ether as neutral $\\text{HA}$ with $K_D = 10$. What happens to the effective distribution ratio $D = c_{\\text{tot,org}}/c_{\\text{tot,aq}}$ if the aqueous phase is buffered at $\\text{pH} = 6.2$?',
+    options: [
+      '$D$ rises to $100$ because $\\text{A}^-$ extracts faster',
+      '$D$ stays equal to $10$',
+      '$D$ drops sharply to $10 / (1 + 10^{6.2-4.2}) \\approx 0.099$',
+      '$D$ drops identically to zero',
+    ],
+    correctIndex: 2,
+    explanation:
+      'At $\\text{pH} = \\text{p}K_a + 2$, $99\\%$ of the acid is ionized as $\\text{A}^-$ in water. Only neutral $\\text{HA}$ partitions into ether, slashing $D$ to $K_D/(1 + 10^2) = 10/101 \\approx 0.099$.',
   },
   common_tangent_equality: {
     prompt:
@@ -306,7 +419,7 @@ export const LEMMA_BONUS_QUESTIONS: Record<string, LemmaQuestion> = {
   },
   azeotrope_extremum_condition: {
     prompt:
-      'In a steam distillation of an immiscible organic liquid (molar mass $112.6\\,\\text{g/mol}$, $p_2^* = 0.312\\,\\text{bar}$) with water ($18.0\\,\\text{g/mol}$, $p_1^* = 0.701\\,\\text{bar}$), the distillate boils at a temperature:',
+      'In a steam distillation of immiscible chlorobenzene ($112.6\\,\\text{g/mol}$, $p_2^* = 0.290\\,\\text{bar}$ at $90.8\\,^\\circ\\text{C}$) with water ($18.0\\,\\text{g/mol}$, $p_1^* = 0.723\\,\\text{bar}$ at $90.8\\,^\\circ\\text{C}$), the distillate boils at a temperature:',
     options: [
       'Strictly between the normal boiling points of water and the organic liquid',
       'Higher than both pure liquids because total pressure adds',
@@ -316,6 +429,14 @@ export const LEMMA_BONUS_QUESTIONS: Record<string, LemmaQuestion> = {
     correctIndex: 2,
     explanation:
       'Because immiscible liquids exert their full pure vapor pressures independently, $P_{\\text{tot}} = p_1^*(T) + p_2^*(T)$ reaches $1.013\\,\\text{bar}$ before either pure liquid reaches $1.013\\,\\text{bar}$ alone.',
+  },
+  theoretical_plates_mccabe_thiele: {
+    prompt:
+      'An ideal mixture ($\\alpha = 2.50$) is distilled at total reflux from $x_B = 0.20$ to $x_D = 0.90$. What does the Fenske equation give for $N_{\\min}$ (including reboiler)?',
+    options: ['$1.95$ stages', '$2.91$ stages', '$3.91$ stages ($4$ whole stages)', '$6.25$ stages'],
+    correctIndex: 2,
+    explanation:
+      '$N_{\\min} = \\ln[(0.90/0.10)(0.80/0.20)] / \\ln(2.50) = \\ln(36)/0.9163 = 3.91$, meaning $4$ whole theoretical stages (3 column plates plus the reboiler).',
   },
   rayleigh_differential_distillation: {
     prompt:
